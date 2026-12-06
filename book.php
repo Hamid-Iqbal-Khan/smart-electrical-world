@@ -82,7 +82,7 @@ if ($details !== '') { $lines[] = ''; $lines[] = 'Problem:'; $lines[] = $details
 if ($photos) { $lines[] = ''; $lines[] = 'Photos:'; foreach ($photos as $u) $lines[] = $u; }
 $lines[] = '';
 $lines[] = 'Received ' . date('d M Y, h:i A');
-$lines[] = 'Open the dashboard: https://' . PRIMARY_DOMAIN . '/admin/';
+$lines[] = 'Open the dashboard: https://' . ADMIN_HOST . '/';
 
 $subject = '=?UTF-8?B?' . base64_encode("New booking: $service ($area)") . '?=';
 $headers = implode("\r\n", [

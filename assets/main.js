@@ -11,6 +11,12 @@ nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
 }));
 $('year').textContent = new Date().getFullYear();
 
+// Inside the Android app: show an Admin link in the menu
+try {
+  if (new URLSearchParams(location.search).get('app') === '1') sessionStorage.setItem('sew_app', '1');
+  if (sessionStorage.getItem('sew_app') === '1' || document.referrer.startsWith('android-app://')) $('navAdmin').hidden = false;
+} catch (e) {}
+
 // ---------- Hero slideshow ----------
 (() => {
   const hero = document.querySelector('.hero');

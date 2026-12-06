@@ -20,6 +20,15 @@ async function api(action, body = {}) {
   return j;
 }
 
+// ------------------------------------------------------------ app mode (Android app opens /admin/?app=1)
+const params = new URLSearchParams(location.search);
+try { if (params.get('app') === '1') sessionStorage.setItem('sew_app', '1'); } catch (e) {}
+const appMode = (() => { try { return sessionStorage.getItem('sew_app') === '1'; } catch (e) { return false; } })()
+  || matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://');
+const SITE = 'https://smartew.in/' + (appMode ? '?app=1' : '');
+const SKIP = 'sew_skip';
+function goToSite() { store.set(SKIP, '1'); location.href = SITE; }
+
 const webauthnOK = !!(window.PublicKeyCredential && navigator.credentials);
 async function platformOK() {
   try { return webauthnOK && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) { return false; }
@@ -36,7 +45,10 @@ async function start() {
 }
 
 async function showLock(auto = true) {
+  if (appMode && auto && store.get(SKIP) === '1' && store.get(HERE) !== '1' && params.get('login') !== '1') { location.replace(SITE); return; }
   $('app').hidden = true; $('lock').hidden = false; lockErr('');
+  $('skipBox').hidden = !appMode;
+  document.querySelector('.back').hidden = appMode;
   const canUnlock = state.hasPasskeys && await platformOK();
   $('unlockBox').hidden = !canUnlock;
   $('loginForm').hidden = canUnlock;
@@ -68,6 +80,7 @@ async function unlock(auto = false) {
 }
 
 $('unlockBtn').onclick = () => unlock(false);
+$('skipBtn').onclick = goToSite;
 $('usePassword').onclick = () => { $('unlockBox').hidden = true; $('loginForm').hidden = false; lockErr(''); $('username').focus(); };
 $('usePhoneLock').onclick = () => { $('loginForm').hidden = true; $('unlockBox').hidden = false; lockErr(''); };
 
@@ -183,13 +196,15 @@ $('notifyTest').onclick = async () => {
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'refresh' && !$('app').hidden) load(true); });
 
 // Offer the Android app only in a normal Android browser (not inside the app itself)
-const inApp = matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://');
+const inApp = appMode;
 if (/Android/i.test(navigator.userAgent) && !inApp) document.querySelectorAll('.app-dl').forEach(a => { a.hidden = false; });
 
 // ------------------------------------------------------------ dashboard
 let bookings = [], filter = 'new', timer = null;
 
 async function openApp() {
+  store.del(SKIP);
+  $('siteBtn').href = SITE;
   $('lock').hidden = true; $('app').hidden = false;
   const later = +store.get(LATER) || 0;
   $('setupBanner').hidden = !(await platformOK()) || store.get(HERE) === '1' || Date.now() - later < 7 * 864e5;

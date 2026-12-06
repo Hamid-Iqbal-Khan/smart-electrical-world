@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0e2a5c">
 <title>Admin | Smart Electrical World</title>
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=2">
+<link rel="stylesheet" href="admin.css?v=3">
 </head>
 <body>
 
@@ -39,9 +39,13 @@
       <button type="button" class="link" id="usePhoneLock" hidden>Unlock with phone lock instead</button>
     </form>
     <p class="error" id="lockError" role="alert" hidden></p>
+    <div class="skip-box" id="skipBox" hidden>
+      <span>Not the admin?</span>
+      <button class="btn btn-ghost btn-block" id="skipBtn">Skip and open the website</button>
+    </div>
   </div>
-  <a class="btn btn-primary app-dl lock-dl" href="/app/smartew-admin.apk" download hidden>Download the Android app</a>
-  <a class="back" href="../">Back to website</a>
+  <a class="btn btn-primary app-dl lock-dl" href="https://smartew.in/app/smartew-admin.apk" download hidden>Download the Android app</a>
+  <a class="back" href="https://smartew.in/">Back to website</a>
 </main>
 
 <!-- Dashboard -->
@@ -50,6 +54,7 @@
     <div class="top-row">
       <h1>Bookings</h1>
       <div class="top-actions">
+        <a class="icon-btn" id="siteBtn" href="https://smartew.in/" aria-label="Open the website"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg></a>
         <button class="icon-btn" id="refreshBtn" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
         <button class="icon-btn" id="menuBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
       </div>
@@ -88,7 +93,7 @@
       <p id="notifyInfo"></p>
       <button class="btn btn-ghost btn-block" id="notifyOn" hidden>Turn on notifications on this device</button>
       <button class="btn btn-ghost btn-block" id="notifyTest" hidden>Send a test notification</button>
-      <a class="btn btn-ghost btn-block app-dl" href="/app/smartew-admin.apk" download hidden>Download the Android app</a>
+      <a class="btn btn-ghost btn-block app-dl" href="https://smartew.in/app/smartew-admin.apk" download hidden>Download the Android app</a>
       <button class="btn btn-ghost btn-block" id="addDevice">Turn on phone lock for this device</button>
       <button class="btn btn-ghost btn-block" id="removeDevices">Turn off phone lock on all devices</button>
       <button class="btn btn-dark btn-block" id="logoutBtn">Sign out</button>
@@ -100,6 +105,6 @@
 
 <div class="viewer" id="viewer" hidden><img id="viewerImg" alt="Booking photo"><button aria-label="Close" id="viewerClose">×</button></div>
 
-<script src="admin.js?v=3"></script>
+<script src="admin.js?v=4"></script>
 </body>
 </html>

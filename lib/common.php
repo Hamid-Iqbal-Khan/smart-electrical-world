@@ -59,11 +59,13 @@ function rp_id(): string {
 }
 function allowed_origin(string $origin): bool {
     $o = strtolower(rtrim($origin, '/'));
-    if (in_array($o, ['https://' . PRIMARY_DOMAIN, 'https://www.' . PRIMARY_DOMAIN], true)) return true;
+    if (in_array($o, ['https://' . PRIMARY_DOMAIN, 'https://www.' . PRIMARY_DOMAIN, 'https://' . ADMIN_HOST], true)) return true;
     return rp_id() === 'localhost' && (bool)preg_match('#^http://localhost(:\d+)?$#', $o);
 }
 
 // ---------- Admin session ----------
+// The admin panel is served at smartew.in/admin/ (used by the app) and at admin.smartew.in
+function admin_cookie_path(): string { return request_host() === ADMIN_HOST ? '/' : '/admin/'; }
 function admin_session(): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
     $sp = data_dir() . '/sessions';
@@ -73,7 +75,7 @@ function admin_session(): void {
     ini_set('session.use_strict_mode', '1');
     session_name('sew_admin');
     session_set_cookie_params([
-        'lifetime' => 0, 'path' => '/admin/', 'secure' => is_https(),
+        'lifetime' => 0, 'path' => admin_cookie_path(), 'secure' => is_https(),
         'httponly' => true, 'samesite' => 'Strict',
     ]);
     session_start();

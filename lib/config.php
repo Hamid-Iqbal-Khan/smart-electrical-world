@@ -1,6 +1,7 @@
 <?php
 // Site settings shared by the booking form and the admin panel.
 const PRIMARY_DOMAIN = 'smartew.in';
+const ADMIN_HOST     = 'admin.smartew.in';
 const WHATSAPP       = '917275135887';
 const OWNER_EMAIL    = 'shariqshariq6632@gmail.com';
 const FROM_EMAIL     = 'bookings@smartew.in';
