@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Smart Electrical World | Electricians in HSR Layout, Koramangala, BTM Layout, Bengaluru</title>
-<meta name="description" content="Professional electricians for homes, apartments and offices in HSR Layout, Koramangala, BTM Layout and Shantinagar, Bengaluru. Fans, switchboards, wiring, TV mounting, CCTV, Wi-Fi and smart home. Free inspection visit. Call 072751 35887.">
+<meta name="description" content="Professional electricians for homes, apartments and offices across Bengaluru: Koramangala, HSR Layout, BTM Layout, Sarjapur, Yelahanka, Jayanagar, JP Nagar, Shantinagar, Richmond Town and Ashok Nagar. Fans, switchboards, wiring, TV mounting, CCTV, Wi-Fi and smart home. Free inspection visit. Call 072751 35887.">
 <meta name="theme-color" content="#0e2a5c">
 <link rel="canonical" href="https://smartew.in/">
 <meta property="og:type" content="website">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<link rel="stylesheet" href="assets/style.css?v=8">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -24,9 +24,10 @@
   "name": "Smart Electrical World",
   "url": "https://smartew.in",
   "telephone": "+91-7275135887",
+  "email": "shariqshariq6632@gmail.com",
   "image": "https://smartew.in/assets/og.jpg",
   "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressRegion": "Karnataka", "addressCountry": "IN"},
-  "areaServed": ["HSR Layout", "Koramangala", "BTM Layout", "Shantinagar"]
+  "areaServed": ["Koramangala", "HSR Layout", "BTM Layout", "Sarjapur", "Yelahanka", "Shantinagar", "Jayanagar", "JP Nagar", "Richmond Town", "Ashok Nagar"]
 }
 </script>
 </head>
@@ -43,7 +44,6 @@
     <nav class="nav" id="nav" aria-label="Main">
       <a href="#services">Services</a>
       <a href="#gallery" id="navGallery" hidden>Our work</a>
-      <a href="#reviews">Reviews</a>
       <a href="#areas">Areas</a>
       <a href="#book">Book a visit</a>
     </nav>
@@ -67,7 +67,7 @@
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <h1>Electrical work, done right the first time.</h1>
-      <p class="lede">Trusted electricians for homes, apartments and offices across HSR Layout, Koramangala, BTM Layout and Shantinagar.</p>
+      <p class="lede">Trusted electricians for homes, apartments, shops and offices across Bengaluru, from Koramangala and HSR Layout to Jayanagar, JP Nagar and Yelahanka.</p>
       <ul class="hero-points">
         <li>Free inspection visit</li>
         <li>Same-day service in most areas</li>
@@ -157,6 +157,99 @@
   </div>
 </section>
 
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" id="lbClose" aria-label="Close">×</button>
+  <button class="lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb-next" id="lbNext" aria-label="Next photo">›</button>
+</div>
+
+<section class="areas" id="areas">
+  <div class="wrap areas-grid">
+    <div>
+      <h2>Areas we cover</h2>
+      <p class="section-lede">Serving homes, apartment communities, shops and offices across these parts of Bengaluru.</p>
+      <ul class="area-list">
+        <li>Koramangala</li>
+        <li>HSR Layout</li>
+        <li>BTM Layout</li>
+        <li>Sarjapur</li>
+        <li>Yelahanka</li>
+        <li>Shantinagar</li>
+        <li>Jayanagar</li>
+        <li>JP Nagar</li>
+        <li>Richmond Town</li>
+        <li>Ashok Nagar</li>
+      </ul>
+      <p class="small">Nearby? Call and ask. We often cover surrounding areas too.</p>
+    </div>
+    <div class="call-panel">
+      <p>Need an electrician today?</p>
+      <a class="call-number" href="tel:+917275135887">072751 35887</a>
+      <p class="small">The inspection visit is free.</p>
+      <a class="call-email" href="mailto:shariqshariq6632@gmail.com">shariqshariq6632@gmail.com</a>
+      <div class="cta-row">
+        <a href="tel:+917275135887" class="btn btn-dark">Call now</a>
+        <a href="https://wa.me/917275135887" class="btn btn-wa" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="book" id="book">
+  <div class="wrap book-grid">
+    <div>
+      <h2>Book a visit</h2>
+      <p class="section-lede">Tell us what's wrong and add a photo or two. We'll call you back to confirm a time.</p>
+    </div>
+    <form class="book-form" id="bookForm" enctype="multipart/form-data" novalidate>
+      <label>Name<input type="text" name="name" required autocomplete="name"></label>
+      <label>Phone<input type="tel" name="phone" required autocomplete="tel" inputmode="tel" placeholder="10-digit mobile number"></label>
+      <label class="full">Area and address<input type="text" name="area" required autocomplete="street-address" placeholder="e.g. Flat 302, Sector 2, HSR Layout"></label>
+      <label class="full">Service
+        <select name="service" required>
+          <option value="">Choose a service</option>
+          <option>Fan repair or fitting</option>
+          <option>Switchboard repair</option>
+          <option>Power fault or MCB tripping</option>
+          <option>TV wall mounting</option>
+          <option>Lights and LED fitting</option>
+          <option>Washing machine or appliance installation</option>
+          <option>Geyser or water motor</option>
+          <option>Inverter and battery</option>
+          <option>CCTV cameras</option>
+          <option>Wi-Fi setup</option>
+          <option>Smart home devices</option>
+          <option>Wiring or rewiring</option>
+          <option>Something else</option>
+        </select>
+      </label>
+      <label class="full"><span>What's the problem? <em>(optional)</em></span><textarea name="details" rows="3"></textarea></label>
+      <div class="full upload">
+        <span class="upload-title">Photos of the problem <em>(optional, up to 5)</em></span>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="photos" accept="image/*" multiple>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span><b>Add photos</b> or take one with your camera</span>
+        </label>
+        <ul class="thumbs" id="thumbs"></ul>
+      </div>
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="form-error full" id="bookError" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary" id="bookBtn">Book a visit</button>
+    </form>
+    <div class="book-done" id="bookDone" hidden tabindex="-1">
+      <h3>Booking received</h3>
+      <p id="bookDoneText">We've got your details and photos. We'll call you shortly to confirm a time.</p>
+      <p>For a faster reply, send it to us on WhatsApp too.</p>
+      <div class="cta-row">
+        <a class="btn btn-wa" id="bookWa" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <button type="button" class="btn btn-ghost" id="bookAgain">Book another visit</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="reviews" id="reviews">
   <div class="wrap">
     <div class="head-row">
@@ -199,71 +292,6 @@
   </div>
 </section>
 
-<div class="lightbox" id="lightbox" hidden>
-  <button class="lb-close" id="lbClose" aria-label="Close">×</button>
-  <button class="lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
-  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
-  <button class="lb-next" id="lbNext" aria-label="Next photo">›</button>
-</div>
-
-<section class="areas" id="areas">
-  <div class="wrap areas-grid">
-    <div>
-      <h2>Areas we cover</h2>
-      <p class="section-lede">Based in South Bengaluru, serving homes, apartment communities, shops and offices.</p>
-      <ul class="area-list">
-        <li>HSR Layout</li>
-        <li>Koramangala</li>
-        <li>BTM Layout</li>
-        <li>Shantinagar</li>
-      </ul>
-      <p class="small">Nearby? Call and ask. We often cover surrounding areas too.</p>
-    </div>
-    <div class="call-panel">
-      <p>Need an electrician today?</p>
-      <a class="call-number" href="tel:+917275135887">072751 35887</a>
-      <p class="small">The inspection visit is free.</p>
-      <div class="cta-row">
-        <a href="tel:+917275135887" class="btn btn-dark">Call now</a>
-        <a href="https://wa.me/917275135887" class="btn btn-wa" target="_blank" rel="noopener">WhatsApp</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="book" id="book">
-  <div class="wrap book-grid">
-    <div>
-      <h2>Book a visit</h2>
-      <p class="section-lede">Fill in the details and we'll open WhatsApp with your message ready to send.</p>
-    </div>
-    <form class="book-form" id="bookForm">
-      <label>Name<input type="text" name="name" required autocomplete="name"></label>
-      <label>Area and address<input type="text" name="area" required autocomplete="street-address" placeholder="e.g. HSR Layout, Sector 2"></label>
-      <label>Service
-        <select name="service" required>
-          <option value="">Choose a service</option>
-          <option>Fan repair or fitting</option>
-          <option>Switchboard repair</option>
-          <option>Power fault or MCB tripping</option>
-          <option>TV wall mounting</option>
-          <option>Lights and LED fitting</option>
-          <option>Washing machine or appliance installation</option>
-          <option>Geyser or water motor</option>
-          <option>Inverter and battery</option>
-          <option>CCTV cameras</option>
-          <option>Wi-Fi setup</option>
-          <option>Smart home devices</option>
-          <option>Wiring or rewiring</option>
-          <option>Something else</option>
-        </select>
-      </label>
-      <label><span>What's the problem? <em>(optional)</em></span><textarea name="details" rows="3"></textarea></label>
-      <button type="submit" class="btn btn-primary">Send on WhatsApp</button>
-    </form>
-  </div>
-</section>
-
 </main>
 
 <footer class="footer">
@@ -274,7 +302,8 @@
     </div>
     <div class="footer-contact">
       <a href="tel:+917275135887">072751 35887</a>
-      <p>HSR Layout, Koramangala, BTM Layout, Shantinagar</p>
+      <a class="footer-email" href="mailto:shariqshariq6632@gmail.com">shariqshariq6632@gmail.com</a>
+      <p>Serving Koramangala, HSR Layout, BTM Layout, Sarjapur, Yelahanka, Shantinagar, Jayanagar, JP Nagar, Richmond Town and Ashok Nagar</p>
     </div>
   </div>
   <p class="copy">© <span id="year">2026</span> Smart Electrical World</p>
@@ -285,6 +314,6 @@
   <a href="https://wa.me/917275135887" class="dock-wa" target="_blank" rel="noopener">WhatsApp</a>
 </div>
 
-<script src="assets/main.js?v=5"></script>
+<script src="assets/main.js?v=8"></script>
 </body>
 </html>

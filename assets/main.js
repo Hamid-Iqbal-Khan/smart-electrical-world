@@ -67,8 +67,18 @@ $('year').textContent = new Date().getFullYear();
   if (!Array.isArray(items) || !items.length) return;
 
   const grid = $('galleryGrid');
+  // Blocks of five: one large tile + four small. Leftovers stretch to fill the last row.
+  const n = items.length, full = n - (n % 5), rest = n % 5;
+  const cls = k => {
+    if (k < full) return k % 5 === 0 ? 'big' : '';
+    const r = k - full;
+    if (rest === 1) return 'full';
+    if (rest === 2) return 'wide';
+    if (rest === 3) return r === 0 ? 'wide' : '';
+    return '';
+  };
   grid.innerHTML = items.map((it, k) =>
-    `<figure class="g-item" tabindex="0" role="button" data-k="${k}" aria-label="Open photo: ${it.caption}">
+    `<figure class="g-item ${cls(k)}" tabindex="0" role="button" data-k="${k}" aria-label="Open photo: ${it.caption}">
        <img src="${it.src}" alt="${it.caption}" loading="lazy">
        <figcaption>${it.caption}</figcaption>
      </figure>`).join('');
@@ -145,13 +155,105 @@ $('year').textContent = new Date().getFullYear();
 // ---------- Forms open WhatsApp with the message ready ----------
 const sendWA = lines => window.open(`https://wa.me/${WA}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`, '_blank');
 
-$('bookForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  sendWA(['Hi Smart Electrical World, I would like to book a visit.',
-    `Name: ${f.get('name')}`, `Area: ${f.get('area')}`, `Service: ${f.get('service')}`,
-    f.get('details') && `Problem: ${f.get('details')}`]);
-});
+// ---------- Booking with photo upload ----------
+(() => {
+  const form = $('bookForm'), input = $('photos'), thumbs = $('thumbs'), zone = $('dropzone');
+  const err = $('bookError'), btn = $('bookBtn'), done = $('bookDone');
+  const MAX = 5;
+  let files = [];
+
+  const showError = msg => { err.textContent = msg; err.hidden = !msg; };
+
+  function addFiles(list) {
+    showError('');
+    for (const f of list) {
+      if (!f.type.startsWith('image/') && !/\.(heic|heif)$/i.test(f.name)) continue;
+      if (files.length >= MAX) { showError(`You can add up to ${MAX} photos.`); break; }
+      files.push(f);
+    }
+    renderThumbs();
+  }
+  function renderThumbs() {
+    thumbs.innerHTML = '';
+    files.forEach((f, k) => {
+      const li = document.createElement('li');
+      const img = document.createElement('img');
+      img.alt = `Photo ${k + 1}`;
+      img.src = URL.createObjectURL(f);
+      img.onload = () => URL.revokeObjectURL(img.src);
+      img.onerror = () => { img.replaceWith(Object.assign(document.createElement('span'), { textContent: 'Photo', style: 'display:grid;place-items:center;height:100%;color:#c9d5ee;font-size:.8rem' })); };
+      const rm = document.createElement('button');
+      rm.type = 'button'; rm.textContent = '×'; rm.setAttribute('aria-label', `Remove photo ${k + 1}`);
+      rm.onclick = () => { files.splice(k, 1); renderThumbs(); };
+      li.append(img, rm); thumbs.append(li);
+    });
+  }
+  input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('over'); }));
+  zone.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+  // Shrink big phone photos before upload (falls back to the original file)
+  async function shrink(file) {
+    try {
+      if (file.size < 600 * 1024) return file;
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+      return blob ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+    } catch (e) { return file; }
+  }
+
+  function waText(d, photos) {
+    return ['Hi Smart Electrical World, I would like to book a visit.',
+      `Name: ${d.get('name')}`, `Phone: ${d.get('phone')}`, `Area: ${d.get('area')}`, `Service: ${d.get('service')}`,
+      d.get('details') && `Problem: ${d.get('details')}`,
+      photos.length && `Photos:\n${photos.join('\n')}`].filter(Boolean).join('\n');
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    showError('');
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    const phone = form.phone.value.replace(/\D/g, '');
+    if (phone.length < 10) { showError('Please enter a valid mobile number.'); form.phone.focus(); return; }
+
+    btn.disabled = true;
+    btn.textContent = files.length ? 'Uploading photos…' : 'Sending…';
+    const data = new FormData(form);
+    for (const f of files) data.append('photos[]', await shrink(f));
+
+    let photos = [], ok = false;
+    try {
+      const r = await fetch('book.php', { method: 'POST', body: data });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'Something went wrong.');
+      photos = j.photos || []; ok = true;
+    } catch (ex) {
+      btn.disabled = false; btn.textContent = 'Book a visit';
+      showError((ex.message && !/fetch|JSON/i.test(ex.message) ? ex.message : 'We couldn\'t send your booking.') + ' You can also send it on WhatsApp.');
+      const link = document.createElement('a');
+      link.href = `https://wa.me/${WA}?text=${encodeURIComponent(waText(data, []))}`;
+      link.target = '_blank'; link.rel = 'noopener'; link.textContent = ' Send on WhatsApp';
+      link.style.color = '#ffcc1f';
+      err.append(link);
+      return;
+    }
+    if (ok) {
+      $('bookWa').href = `https://wa.me/${WA}?text=${encodeURIComponent(waText(data, photos))}`;
+      $('bookDoneText').textContent = photos.length
+        ? `We've got your details and ${photos.length} photo${photos.length > 1 ? 's' : ''}. We'll call you shortly to confirm a time.`
+        : "We've got your details. We'll call you shortly to confirm a time.";
+      form.hidden = true; done.hidden = false; done.focus();
+      btn.disabled = false; btn.textContent = 'Book a visit';
+    }
+  });
+
+  $('bookAgain').onclick = () => { form.reset(); files = []; renderThumbs(); done.hidden = true; form.hidden = false; };
+})();
 
 $('feedbackForm').addEventListener('submit', e => {
   e.preventDefault();

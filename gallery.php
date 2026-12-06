@@ -21,6 +21,14 @@ if (is_dir($dir)) {
             $caption = 'Recent work';
         } else {
             $caption = ucfirst($caption);
+            // Keep trade terms and area names in their proper form
+            $fix = ['led' => 'LED', 'tv' => 'TV', 'cctv' => 'CCTV', 'mcb' => 'MCB', 'mcbs' => 'MCBs',
+                    'poe' => 'PoE', 'ac' => 'AC', 'db' => 'DB', 'wifi' => 'Wi-Fi', 'hsr' => 'HSR',
+                    'btm' => 'BTM', 'jp' => 'JP', 'ups' => 'UPS', 'ip' => 'IP'];
+            $caption = preg_replace_callback('/\b[a-z]+\b/i', function ($m) use ($fix) {
+                $k = strtolower($m[0]);
+                return $fix[$k] ?? $m[0];
+            }, $caption);
         }
         $out[] = ['src' => 'gallery/' . rawurlencode($name), 'caption' => $caption];
     }
