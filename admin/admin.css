@@ -84,3 +84,6 @@ button{font:inherit}
 .viewer img{max-width:100%;max-height:90vh;border-radius:8px}
 .viewer button{position:absolute;top:calc(.6rem + env(safe-area-inset-top));right:.8rem;background:none;border:0;color:#fff;font-size:2.4rem;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.lock-dl{width:min(400px,100%)}
+#notifyInfo,#passkeyInfo{font-size:.95rem}

@@ -3,6 +3,7 @@
 // stores any photos, emails the owner, and returns photo links for WhatsApp.
 declare(strict_types=1);
 require __DIR__ . '/lib/common.php';
+require __DIR__ . '/lib/push.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -93,3 +94,16 @@ $emailed = @mail(OWNER_EMAIL, $subject, implode("\n", $lines), $headers, '-f' . 
 
 if (!$saved && !$emailed) fail(500, "We couldn't send your booking.");
 echo json_encode(['ok' => true, 'photos' => $photos, 'saved' => $saved, 'emailed' => (bool)$emailed]);
+
+// ---- Phone notification to the admin (after the customer already has their answer) ----
+if (function_exists('litespeed_finish_request')) litespeed_finish_request();
+elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+try {
+    push_send_all([
+        'title' => "New booking: $service",
+        'body'  => "$name, $area" . ($photos ? ' (' . count($photos) . ' photo' . (count($photos) > 1 ? 's' : '') . ')' : ''),
+        'url'   => '/admin/', 'tag' => $id,
+    ]);
+} catch (Throwable $e) {
+    error_log('Booking push failed: ' . $e->getMessage());
+}

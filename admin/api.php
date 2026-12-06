@@ -2,6 +2,7 @@
 // Admin API: password login, phone-lock (passkey) login, and booking management.
 declare(strict_types=1);
 require dirname(__DIR__) . '/lib/common.php';
+require dirname(__DIR__) . '/lib/push.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -32,7 +33,8 @@ switch ($action) {
 // ---------------------------------------------------------------- state
 case 'state':
     out(['loggedIn' => admin_logged_in(), 'hasPasskeys' => count($keys['credentials']) > 0,
-         'passkeyCount' => admin_logged_in() ? count($keys['credentials']) : null]);
+         'passkeyCount' => admin_logged_in() ? count($keys['credentials']) : null,
+         'pushDevices' => admin_logged_in() ? count(read_json('push.json', [])) : null]);
 
 // ---------------------------------------------------------------- password login
 case 'login':
@@ -145,6 +147,34 @@ case 'remove_passkeys':
     $keys['credentials'] = [];
     write_json('passkeys.json', $keys);
     out(['ok' => true, 'passkeyCount' => 0]);
+
+// ---------------------------------------------------------------- notifications
+case 'push_key':
+    need_login();
+    out(['key' => vapid_keys()['public']]);
+
+case 'push_subscribe':
+    need_login();
+    $ep = (string)($in['endpoint'] ?? '');
+    $p256 = (string)($in['keys']['p256dh'] ?? '');
+    $auth = (string)($in['keys']['auth'] ?? '');
+    if (!push_endpoint_ok($ep) || strlen(b64u_dec($p256)) !== 65 || strlen(b64u_dec($auth)) !== 16) out(['error' => 'This device can’t receive notifications.'], 422);
+    $subs = array_values(array_filter(read_json('push.json', []), fn($x) => $x['endpoint'] !== $ep));
+    $subs[] = ['endpoint' => $ep, 'p256dh' => $p256, 'auth' => $auth,
+               'device' => mb_substr((string)($in['device'] ?? 'Device'), 0, 60), 'added' => date('c')];
+    write_json('push.json', $subs);
+    out(['ok' => true, 'devices' => count($subs)]);
+
+case 'push_unsubscribe':
+    need_login();
+    $ep = (string)($in['endpoint'] ?? '');
+    write_json('push.json', array_values(array_filter(read_json('push.json', []), fn($x) => $x['endpoint'] !== $ep)));
+    out(['ok' => true]);
+
+case 'push_test':
+    need_login();
+    $n = push_send_all(['title' => 'Notifications are on', 'body' => 'You’ll get an alert like this for every new booking.', 'url' => '/admin/', 'tag' => 'test']);
+    out(['ok' => $n > 0, 'sent' => $n]);
 
 // ---------------------------------------------------------------- bookings
 case 'bookings':

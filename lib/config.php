@@ -10,7 +10,7 @@ const FROM_EMAIL     = 'bookings@smartew.in';
 // To change a password run:  php -r 'echo password_hash("NEW PASSWORD", PASSWORD_BCRYPT, ["cost"=>12]);'
 const ADMIN_USER = '7275135887';
 const ADMIN_PASSWORD_HASHES = [
-    '$2y$12$zYWqW/S2cYQdtp9qeFpVDezjxwjPBuGeZYkPPbiDoz5623au2nFq.', // main password
+    '$2y$12$vT8Q9YeftKh4mp/v/nzp3uLJN8r4rpiPTx9Z42VMfi1FyJkEPWnLy', // main password
     '$2y$12$uSxObr/IJPRUYLx7ytuOXemIPgEt5dTKJ/Fp0pxcHwxNo7HIJ8gRu', // backup password
 ];
 const ADMIN_SESSION_HOURS = 12;

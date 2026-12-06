@@ -123,6 +123,69 @@ async function runSetup(btn) {
 $('setupBtn').onclick = () => runSetup($('setupBtn'));
 $('setupLater').onclick = () => { store.set(LATER, String(Date.now())); $('setupBanner').hidden = true; };
 
+// ------------------------------------------------------------ booking notifications
+const pushOK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const NLATER = 'sew_notify_later';
+let swReg = null;
+async function swReady() {
+  if (!pushOK) return null;
+  if (!swReg) swReg = await navigator.serviceWorker.register('sw.js', { scope: './' });
+  await navigator.serviceWorker.ready;
+  return swReg;
+}
+function deviceName() {
+  const ua = navigator.userAgent;
+  return /Android/i.test(ua) ? 'Android phone' : /iPhone|iPad/i.test(ua) ? 'iPhone' : /Mac/i.test(ua) ? 'Mac' : /Windows/i.test(ua) ? 'Windows PC' : 'Device';
+}
+async function subscribePush() {
+  const reg = await swReady();
+  if (!reg) throw new Error('This browser can’t show notifications.');
+  const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+  if (perm !== 'granted') throw new Error('Notifications are blocked. Allow them for this app in your phone settings.');
+  const { key } = await api('push_key');
+  let sub = await reg.pushManager.getSubscription();
+  if (sub) {
+    // Re-subscribe if the server key changed
+    const cur = sub.options && sub.options.applicationServerKey ? b64u(sub.options.applicationServerKey) : key;
+    if (cur !== key) { await sub.unsubscribe(); sub = null; }
+  }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(key) });
+  const j = sub.toJSON();
+  await api('push_subscribe', { endpoint: j.endpoint, keys: j.keys, device: deviceName() });
+  return sub;
+}
+async function initNotifications() {
+  if (!pushOK) return;
+  try {
+    await swReady();
+    if (Notification.permission === 'granted') { await subscribePush(); $('notifyBanner').hidden = true; return; }
+  } catch (e) {}
+  const later = +store.get(NLATER) || 0;
+  $('notifyBanner').hidden = Notification.permission === 'denied' || Date.now() - later < 3 * 864e5;
+}
+async function turnOnNotifications(btn) {
+  btn.disabled = true;
+  try {
+    await subscribePush();
+    $('notifyBanner').hidden = true;
+    const t = await api('push_test');
+    toast(t.ok ? 'Notifications are on. A test alert is on its way.' : 'Notifications are on.');
+  } catch (e) { toast(e.message); }
+  finally { btn.disabled = false; }
+}
+$('notifyBtn').onclick = () => turnOnNotifications($('notifyBtn'));
+$('notifyLater').onclick = () => { store.set(NLATER, String(Date.now())); $('notifyBanner').hidden = true; };
+$('notifyOn').onclick = () => { $('sheet').hidden = true; turnOnNotifications($('notifyOn')); };
+$('notifyTest').onclick = async () => {
+  try { const t = await api('push_test'); toast(t.sent ? `Test sent to ${t.sent} device${t.sent > 1 ? 's' : ''}.` : 'No devices have notifications on yet.'); }
+  catch (e) { toast(e.message); }
+};
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'refresh' && !$('app').hidden) load(true); });
+
+// Offer the Android app only in a normal Android browser (not inside the app itself)
+const inApp = matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://');
+if (/Android/i.test(navigator.userAgent) && !inApp) document.querySelectorAll('.app-dl').forEach(a => { a.hidden = false; });
+
 // ------------------------------------------------------------ dashboard
 let bookings = [], filter = 'new', timer = null;
 
@@ -130,6 +193,7 @@ async function openApp() {
   $('lock').hidden = true; $('app').hidden = false;
   const later = +store.get(LATER) || 0;
   $('setupBanner').hidden = !(await platformOK()) || store.get(HERE) === '1' || Date.now() - later < 7 * 864e5;
+  initNotifications();
   await load();
   clearInterval(timer);
   timer = setInterval(() => { if (!document.hidden) load(true); }, 30000);
@@ -234,6 +298,14 @@ $('menuBtn').onclick = async () => {
   $('passkeyInfo').textContent = n ? `Phone lock login is on for ${n} device${n > 1 ? 's' : ''}.` : 'Phone lock login is off.';
   $('addDevice').hidden = !(await platformOK());
   $('removeDevices').hidden = !n;
+  const perm = pushOK ? Notification.permission : 'unsupported';
+  let subbed = false;
+  try { const reg = pushOK && await swReady(); subbed = !!(reg && await reg.pushManager.getSubscription()); } catch (e) {}
+  $('notifyInfo').textContent = perm === 'unsupported' ? 'This browser can’t show notifications.'
+    : perm === 'denied' ? 'Notifications are blocked on this device. Allow them in your phone settings.'
+    : subbed ? 'Booking notifications are on for this device.' : 'Booking notifications are off on this device.';
+  $('notifyOn').hidden = !pushOK || perm === 'denied' || subbed;
+  $('notifyTest').hidden = !subbed;
   $('sheet').hidden = false;
 };
 $('closeSheet').onclick = () => { $('sheet').hidden = true; };

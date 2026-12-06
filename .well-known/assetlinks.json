@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.smartew.admin",
+    "sha256_cert_fingerprints": ["3E:CA:A9:71:F5:59:21:E4:D6:CE:CB:C2:2A:6C:44:93:37:6B:F0:DF:BE:6F:D7:4B:BD:4F:C1:B0:75:E4:0A:05"]
+  }
+}]

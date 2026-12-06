@@ -8,11 +8,11 @@
 <title>Admin | Smart Electrical World</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="../assets/favicon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=1">
+<link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body>
 
@@ -40,6 +40,7 @@
     </form>
     <p class="error" id="lockError" role="alert" hidden></p>
   </div>
+  <a class="btn btn-primary app-dl lock-dl" href="/app/smartew-admin.apk" download hidden>Download the Android app</a>
   <a class="back" href="../">Back to website</a>
 </main>
 
@@ -61,6 +62,14 @@
     </nav>
   </header>
 
+  <section class="setup" id="notifyBanner" hidden>
+    <p><b>Get a notification for every new booking.</b> Your phone alerts you the moment a customer books, even when this app is closed.</p>
+    <div class="setup-actions">
+      <button class="btn btn-primary" id="notifyBtn">Turn on</button>
+      <button class="link" id="notifyLater">Not now</button>
+    </div>
+  </section>
+
   <section class="setup" id="setupBanner" hidden>
     <p><b>Open the admin with your phone lock next time.</b> Fingerprint, face, PIN or pattern, no password needed.</p>
     <div class="setup-actions">
@@ -76,6 +85,10 @@
     <div class="sheet-card">
       <h2>Settings</h2>
       <p id="passkeyInfo"></p>
+      <p id="notifyInfo"></p>
+      <button class="btn btn-ghost btn-block" id="notifyOn" hidden>Turn on notifications on this device</button>
+      <button class="btn btn-ghost btn-block" id="notifyTest" hidden>Send a test notification</button>
+      <a class="btn btn-ghost btn-block app-dl" href="/app/smartew-admin.apk" download hidden>Download the Android app</a>
       <button class="btn btn-ghost btn-block" id="addDevice">Turn on phone lock for this device</button>
       <button class="btn btn-ghost btn-block" id="removeDevices">Turn off phone lock on all devices</button>
       <button class="btn btn-dark btn-block" id="logoutBtn">Sign out</button>
@@ -87,6 +100,6 @@
 
 <div class="viewer" id="viewer" hidden><img id="viewerImg" alt="Booking photo"><button aria-label="Close" id="viewerClose">×</button></div>
 
-<script src="admin.js?v=2"></script>
+<script src="admin.js?v=3"></script>
 </body>
 </html>
