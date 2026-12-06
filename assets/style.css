@@ -140,12 +140,16 @@ h2{font-size:clamp(2rem,4vw,2.9rem);font-weight:800;color:var(--navy)}
 
 /* Services */
 .services{padding:6.5rem 0 5.5rem;background:#fff}
-.svc-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:3rem;margin-top:3.5rem}
-.svc-group h3{font-size:1.25rem;font-weight:800;color:var(--navy);padding-bottom:.9rem;border-bottom:3px solid var(--amber);margin-bottom:.4rem}
-.svc-list{list-style:none}
-.svc-list li{padding:1.1rem 0;border-bottom:1px solid var(--line);display:grid;gap:.2rem}
-.svc-list strong{font-size:1.05rem}
-.svc-list span{color:var(--slate);font-size:.98rem}
+.svc-groups{display:grid;gap:3.5rem;margin-top:3rem}
+.svc-group h3{font-size:1.35rem;font-weight:800;color:var(--navy);padding-bottom:.8rem;border-bottom:3px solid var(--amber);margin-bottom:1.4rem}
+.svc-cards{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
+.svc-card{display:grid;gap:.75rem;align-content:start}
+.svc-img{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--navy)}
+.svc-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.svc-card:hover .svc-img img{transform:scale(1.05)}
+.svc-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,27,61,0) 40%,rgba(9,27,61,.88) 100%)}
+.svc-img strong{position:absolute;left:1rem;right:1rem;bottom:.85rem;z-index:1;color:#fff;font-family:var(--display);font-stretch:108%;font-weight:800;font-size:1.15rem;line-height:1.15;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.svc-card p{color:var(--slate);font-size:.95rem;line-height:1.5}
 
 /* Process */
 .process{padding:5.5rem 0;background:var(--paper)}
@@ -220,7 +224,7 @@ h2{font-size:clamp(2rem,4vw,2.9rem);font-weight:800;color:var(--navy)}
   .gallery-grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:180px}
   .review{flex-basis:calc((100% - 1.25rem)/2)}
   .feedback{grid-template-columns:1fr;gap:2rem}
-  .svc-groups{grid-template-columns:1fr;gap:2.5rem}
+  .svc-cards{grid-template-columns:repeat(2,1fr)}
   .steps{grid-template-columns:1fr 1fr}
   .steps::before{display:none}
   .areas-grid,.book-grid{grid-template-columns:1fr;gap:2.5rem}
@@ -232,6 +236,9 @@ h2{font-size:clamp(2rem,4vw,2.9rem);font-weight:800;color:var(--navy)}
   .nav.open{max-height:320px;padding-bottom:1rem}
   .nav a{padding:.9rem 0;border-bottom:1px solid rgba(255,255,255,.08)}
   .steps{grid-template-columns:1fr}
+  .svc-cards{gap:.9rem}
+  .svc-img strong{font-size:1rem;left:.75rem;bottom:.6rem}
+  .svc-card p{font-size:.88rem}
   .hero{min-height:auto}
   .hero-shade{background:linear-gradient(0deg,rgba(9,27,61,.95) 10%,rgba(9,27,61,.7) 60%,rgba(9,27,61,.55))}
   .hero-grid{padding:3.5rem 0 2rem}
