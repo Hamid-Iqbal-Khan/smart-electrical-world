@@ -168,7 +168,7 @@ h2{font-size:clamp(2rem,4vw,2.9rem);font-weight:800;color:var(--navy)}
 .call-panel{background:var(--amber);border-radius:20px;padding:2.8rem;color:var(--navy-deep)}
 .call-panel > p:first-child{font-weight:600;font-size:1.1rem}
 .call-number{display:block;font:900 clamp(2.4rem,5vw,3.4rem)/1.1 var(--display);font-stretch:115%;text-decoration:none;margin:.4rem 0 .5rem}
-.call-panel .small{color:#4a3c00;margin-bottom:.4rem}
+.call-panel .small{color:#4a3c00;margin-bottom:1.6rem}
 .call-email{display:inline-block;font-weight:700;color:var(--navy-deep);margin-bottom:1.6rem;word-break:break-all}
 
 /* Booking */
