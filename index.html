@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/style.css?v=4">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -181,14 +181,17 @@
       <form class="feedback-form" id="feedbackForm">
         <label>Name<input type="text" name="name" required autocomplete="name"></label>
         <label>Area<input type="text" name="area" required placeholder="e.g. Koramangala"></label>
+        <div class="rating-field">
+        <span class="rating-label" aria-hidden="true">Rating</span>
         <fieldset class="stars">
-          <legend>Rating</legend>
+          <legend class="sr-only">Rating</legend>
           <input type="radio" name="rating" id="r5" value="5" required><label for="r5" title="5 stars">★</label>
           <input type="radio" name="rating" id="r4" value="4"><label for="r4" title="4 stars">★</label>
           <input type="radio" name="rating" id="r3" value="3"><label for="r3" title="3 stars">★</label>
           <input type="radio" name="rating" id="r2" value="2"><label for="r2" title="2 stars">★</label>
           <input type="radio" name="rating" id="r1" value="1"><label for="r1" title="1 star">★</label>
         </fieldset>
+        </div>
         <label class="full">Your feedback<textarea name="message" rows="3" required></textarea></label>
         <button type="submit" class="btn btn-primary">Send feedback</button>
       </form>
@@ -282,6 +285,6 @@
   <a href="https://wa.me/917275135887" class="dock-wa" target="_blank" rel="noopener">WhatsApp</a>
 </div>
 
-<script src="assets/main.js?v=3"></script>
+<script src="assets/main.js?v=4"></script>
 </body>
 </html>

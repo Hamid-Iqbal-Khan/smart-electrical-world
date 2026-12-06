@@ -1,3 +1,4 @@
+(() => {
 const WA = '917275135887';
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
@@ -160,3 +161,5 @@ $('feedbackForm').addEventListener('submit', e => {
     `Rating: ${'★'.repeat(+f.get('rating'))} (${f.get('rating')}/5)`,
     `Feedback: ${f.get('message')}`]);
 });
+
+})();
