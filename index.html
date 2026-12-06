@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -42,7 +42,8 @@
     </a>
     <nav class="nav" id="nav" aria-label="Main">
       <a href="#services">Services</a>
-      <a href="#process">How it works</a>
+      <a href="#gallery" id="navGallery" hidden>Our work</a>
+      <a href="#reviews">Reviews</a>
       <a href="#areas">Areas</a>
       <a href="#book">Book a visit</a>
     </nav>
@@ -54,6 +55,15 @@
 <main id="main">
 
 <section class="hero" id="top">
+  <div class="hero-media" id="heroMedia" aria-hidden="true">
+    <img class="slide is-on" src="https://unsplash.com/photos/_2AlIm-F6pw/download?w=2000" alt="" fetchpriority="high">
+    <img class="slide" data-src="https://unsplash.com/photos/kK7uPfb2YWU/download?w=2000" alt="">
+    <img class="slide" data-src="https://unsplash.com/photos/c14mTWtAKAQ/download?w=2000" alt="">
+    <img class="slide" data-src="https://unsplash.com/photos/AL9YkVEHc3U/download?w=2000" alt="">
+    <img class="slide" data-src="https://unsplash.com/photos/KNt4zd8HPb0/download?w=2000" alt="">
+    <img class="slide" data-src="https://unsplash.com/photos/fJTyegEd-6k/download?w=2000" alt="">
+  </div>
+  <div class="hero-shade" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <h1>Electrical work, done right the first time.</h1>
@@ -69,23 +79,19 @@
       </div>
     </div>
 
-    <div class="board-wrap">
-      <div class="board" role="group" aria-label="Pick a service to see what we do">
-        <div class="board-screws" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="switches">
-          <button class="sw" data-key="fan" aria-pressed="false"><span class="rocker"></span><span class="sw-label">Fan</span></button>
-          <button class="sw" data-key="board" aria-pressed="false"><span class="rocker"></span><span class="sw-label">Switchboard</span></button>
-          <button class="sw" data-key="light" aria-pressed="false"><span class="rocker"></span><span class="sw-label">Lights</span></button>
-          <button class="sw" data-key="tv" aria-pressed="false"><span class="rocker"></span><span class="sw-label">TV</span></button>
-          <button class="sw" data-key="cctv" aria-pressed="false"><span class="rocker"></span><span class="sw-label">CCTV</span></button>
-          <button class="sw" data-key="wifi" aria-pressed="false"><span class="rocker"></span><span class="sw-label">Wi-Fi</span></button>
-        </div>
-        <div class="sockets" aria-hidden="true"><span class="socket"><i></i><i></i><i></i></span><span class="socket"><i></i><i></i><i></i></span></div>
+  </div>
+
+  <div class="hero-bar">
+    <div class="wrap">
+      <div class="tabs" role="tablist" aria-label="Our services">
+        <button class="tab" role="tab" data-i="0"><span>Wiring</span><i class="bar"></i></button>
+        <button class="tab" role="tab" data-i="1"><span>Switchboards</span><i class="bar"></i></button>
+        <button class="tab" role="tab" data-i="2"><span>Fans and lights</span><i class="bar"></i></button>
+        <button class="tab" role="tab" data-i="3"><span>TV mounting</span><i class="bar"></i></button>
+        <button class="tab" role="tab" data-i="4"><span>CCTV</span><i class="bar"></i></button>
+        <button class="tab" role="tab" data-i="5"><span>Wi-Fi and smart home</span><i class="bar"></i></button>
       </div>
-      <div class="readout" aria-live="polite">
-        <p class="readout-q" id="readoutQ">Fan running slow or making noise?</p>
-        <p class="readout-a" id="readoutA">We fit new fans, replace capacitors and regulators, and fix wobble and hum.</p>
-      </div>
+      <p class="tab-caption" id="tabCaption" aria-live="polite"></p>
     </div>
   </div>
 </section>
@@ -138,6 +144,64 @@
     </ol>
   </div>
 </section>
+
+<section class="gallery" id="gallery" hidden>
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <h2>Our recent work</h2>
+        <p class="section-lede">Photos from homes, apartments and offices we've worked on.</p>
+      </div>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+</section>
+
+<section class="reviews" id="reviews">
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <h2>What customers say</h2>
+        <p class="section-lede">Feedback from people we've worked for.</p>
+      </div>
+      <div class="slider-nav" id="sliderNav" hidden>
+        <button class="nav-btn" id="prevBtn" aria-label="Previous review"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="nav-btn" id="nextBtn" aria-label="Next review"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="slider" id="slider" hidden>
+      <div class="track" id="track"></div>
+    </div>
+
+    <div class="feedback">
+      <div>
+        <h3>Worked with us?</h3>
+        <p>Tell us how it went. Your feedback helps your neighbours choose.</p>
+      </div>
+      <form class="feedback-form" id="feedbackForm">
+        <label>Name<input type="text" name="name" required autocomplete="name"></label>
+        <label>Area<input type="text" name="area" required placeholder="e.g. Koramangala"></label>
+        <fieldset class="stars">
+          <legend>Rating</legend>
+          <input type="radio" name="rating" id="r5" value="5" required><label for="r5" title="5 stars">★</label>
+          <input type="radio" name="rating" id="r4" value="4"><label for="r4" title="4 stars">★</label>
+          <input type="radio" name="rating" id="r3" value="3"><label for="r3" title="3 stars">★</label>
+          <input type="radio" name="rating" id="r2" value="2"><label for="r2" title="2 stars">★</label>
+          <input type="radio" name="rating" id="r1" value="1"><label for="r1" title="1 star">★</label>
+        </fieldset>
+        <label class="full">Your feedback<textarea name="message" rows="3" required></textarea></label>
+        <button type="submit" class="btn btn-primary">Send feedback</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" id="lbClose" aria-label="Close">×</button>
+  <button class="lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb-next" id="lbNext" aria-label="Next photo">›</button>
+</div>
 
 <section class="areas" id="areas">
   <div class="wrap areas-grid">
@@ -218,6 +282,6 @@
   <a href="https://wa.me/917275135887" class="dock-wa" target="_blank" rel="noopener">WhatsApp</a>
 </div>
 
-<script src="assets/main.js?v=2"></script>
+<script src="assets/main.js?v=3"></script>
 </body>
 </html>

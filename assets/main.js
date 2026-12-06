@@ -1,67 +1,162 @@
-// Mobile menu
-const menuBtn = document.getElementById('menuBtn');
-const nav = document.getElementById('nav');
-menuBtn.addEventListener('click', () => {
-  const open = nav.classList.toggle('open');
-  menuBtn.setAttribute('aria-expanded', open);
-});
-nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-  nav.classList.remove('open');
-  menuBtn.setAttribute('aria-expanded', false);
-}));
-
-document.getElementById('year').textContent = new Date().getFullYear();
-
-// Switchboard
-const copy = {
-  fan:   ['Fan running slow or making noise?', 'We fit new fans, replace capacitors and regulators, and fix wobble and hum.'],
-  board: ['Burning smell from a switchboard?', 'Switch it off and call us. We repair sparking boards, loose sockets and dead switches.'],
-  light: ['Planning new lights?', 'LED panels, profile and strip lights, chandeliers and outdoor lighting, fitted neatly.'],
-  tv:    ['New TV to mount?', 'Wall mounting for any size, with cables hidden for the set-top box and soundbar.'],
-  cctv:  ['Want to see your home from your phone?', 'CCTV cameras, DVR and NVR setup, and live viewing on your mobile.'],
-  wifi:  ['Wi-Fi not reaching every room?', 'Router and mesh setup, network cabling, smart switches, doorbells and locks.']
-};
-const switches = [...document.querySelectorAll('.sw')];
-const q = document.getElementById('readoutQ');
-const a = document.getElementById('readoutA');
-
-function show(btn) {
-  switches.forEach(s => s.classList.remove('active'));
-  btn.classList.add('active');
-  const [question, answer] = copy[btn.dataset.key];
-  q.textContent = question;
-  a.textContent = answer;
-}
-switches.forEach(btn => btn.addEventListener('click', () => {
-  const on = btn.getAttribute('aria-pressed') !== 'true';
-  btn.setAttribute('aria-pressed', on);
-  show(btn);
-}));
-
-// One load sequence: switches turn on in turn, ending on Fan
+const WA = '917275135887';
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const order = ['light', 'tv', 'wifi', 'fan'];
-if (reduce) {
-  order.forEach(k => document.querySelector(`[data-key="${k}"]`).setAttribute('aria-pressed', true));
-} else {
-  order.forEach((k, i) => setTimeout(() => {
-    const b = document.querySelector(`[data-key="${k}"]`);
-    b.setAttribute('aria-pressed', true);
-    if (k === 'fan') show(b);
-  }, 500 + i * 260));
-}
-show(document.querySelector('[data-key="fan"]'));
+const $ = id => document.getElementById(id);
 
-// Booking form opens WhatsApp with the details filled in
-document.getElementById('bookForm').addEventListener('submit', e => {
+// ---------- Mobile menu ----------
+const menuBtn = $('menuBtn'), nav = $('nav');
+menuBtn.addEventListener('click', () => menuBtn.setAttribute('aria-expanded', nav.classList.toggle('open')));
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false);
+}));
+$('year').textContent = new Date().getFullYear();
+
+// ---------- Hero slideshow ----------
+(() => {
+  const hero = document.querySelector('.hero');
+  const slides = [...document.querySelectorAll('.slide')];
+  const tabs = [...document.querySelectorAll('.tab')];
+  const caption = $('tabCaption');
+  const captions = [
+    'New wiring, rewiring, extra points, distribution boards and earthing.',
+    'Burning smell, sparking or MCB tripping? We repair and upgrade boards safely.',
+    'Fans that run slow or hum, plus LED panels, profile lights and chandeliers.',
+    'Wall mounting for any TV size, with cables hidden for the set-top box and soundbar.',
+    'HD and IP cameras with live viewing on your phone, for homes and shops.',
+    'Router and mesh Wi-Fi, network cabling, smart switches, doorbells and locks.'
+  ];
+  const DUR = 6000;
+  let i = 0, timer = null, paused = false;
+
+  const load = s => { if (s.dataset.src) { s.src = s.dataset.src; delete s.dataset.src; } };
+  // Preload the rest once the first photo is in
+  window.addEventListener('load', () => slides.forEach(load));
+
+  function go(n) {
+    i = (n + slides.length) % slides.length;
+    load(slides[i]); load(slides[(i + 1) % slides.length]);
+    slides.forEach((s, k) => s.classList.toggle('is-on', k === i));
+    tabs.forEach((t, k) => {
+      t.setAttribute('aria-selected', k === i);
+      const bar = t.querySelector('.bar'); bar.style.animation = 'none'; bar.offsetWidth; bar.style.animation = '';
+    });
+    caption.textContent = captions[i];
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!reduce && !paused) timer = setTimeout(() => go(i + 1), DUR);
+  }
+  hero.style.setProperty('--dur', DUR / 1000 + 's');
+  tabs.forEach((t, k) => t.addEventListener('click', () => go(k)));
+  const pause = v => { paused = v; hero.classList.toggle('paused', v); if (v) clearTimeout(timer); else schedule(); };
+  document.querySelector('.hero-bar').addEventListener('mouseenter', () => pause(true));
+  document.querySelector('.hero-bar').addEventListener('mouseleave', () => pause(false));
+  document.addEventListener('visibilitychange', () => pause(document.hidden));
+  if (reduce) hero.classList.add('paused');
+  go(0);
+})();
+
+// ---------- Gallery (photos listed by gallery.php from the /gallery folder) ----------
+(async () => {
+  let items = [];
+  try {
+    const r = await fetch('gallery.php', { cache: 'no-store' });
+    if (r.ok) items = await r.json();
+  } catch (e) {}
+  if (!Array.isArray(items) || !items.length) return;
+
+  const grid = $('galleryGrid');
+  grid.innerHTML = items.map((it, k) =>
+    `<figure class="g-item" tabindex="0" role="button" data-k="${k}" aria-label="Open photo: ${it.caption}">
+       <img src="${it.src}" alt="${it.caption}" loading="lazy">
+       <figcaption>${it.caption}</figcaption>
+     </figure>`).join('');
+  $('gallery').hidden = false;
+  $('navGallery').hidden = false;
+
+  const lb = $('lightbox'), img = $('lbImg'), cap = $('lbCap');
+  let cur = 0;
+  const show = k => { cur = (k + items.length) % items.length; img.src = items[cur].src; img.alt = items[cur].caption; cap.textContent = items[cur].caption; };
+  const open = k => { show(k); lb.hidden = false; $('lbClose').focus(); };
+  const close = () => { lb.hidden = true; };
+  grid.addEventListener('click', e => { const f = e.target.closest('.g-item'); if (f) open(+f.dataset.k); });
+  grid.addEventListener('keydown', e => { const f = e.target.closest('.g-item'); if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(+f.dataset.k); } });
+  $('lbClose').onclick = close; $('lbPrev').onclick = () => show(cur - 1); $('lbNext').onclick = () => show(cur + 1);
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', e => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+
+// ---------- Reviews slider (from reviews.json) ----------
+(async () => {
+  let reviews = [];
+  try {
+    const r = await fetch('reviews.json', { cache: 'no-store' });
+    if (r.ok) reviews = await r.json();
+  } catch (e) {}
+  if (!Array.isArray(reviews) || !reviews.length) return;
+
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const track = $('track'), slider = $('slider');
+  track.innerHTML = reviews.map(r => {
+    const stars = Math.max(1, Math.min(5, +r.rating || 5));
+    return `<article class="review">
+      <div class="rating" aria-label="${stars} out of 5 stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</div>
+      <blockquote>${esc(r.text)}</blockquote>
+      ${r.work ? `<p class="job">${esc(r.work)}</p>` : ''}
+      <div class="who"><span class="avatar">${esc((r.name || '?').trim()[0].toUpperCase())}</span>
+        <div><b>${esc(r.name)}</b><span>${esc(r.area)}</span></div></div>
+    </article>`;
+  }).join('');
+  slider.hidden = false;
+  if (reviews.length > 1) $('sliderNav').hidden = false;
+
+  let idx = 0, timer = null;
+  const perView = () => window.innerWidth <= 760 ? 1 : window.innerWidth <= 980 ? 2 : 3;
+  const maxIdx = () => Math.max(0, reviews.length - perView());
+  const step = () => { const c = track.children[0]; return c.getBoundingClientRect().width + parseFloat(getComputedStyle(track).gap); };
+  const render = () => { track.style.transform = `translateX(${-idx * step()}px)`; };
+  const go = n => { const m = maxIdx(); idx = n > m ? 0 : n < 0 ? m : n; render(); auto(); };
+  const auto = () => { clearInterval(timer); if (!reduce && maxIdx() > 0) timer = setInterval(() => go(idx + 1), 5000); };
+
+  $('nextBtn').onclick = () => go(idx + 1);
+  $('prevBtn').onclick = () => go(idx - 1);
+  slider.addEventListener('mouseenter', () => clearInterval(timer));
+  slider.addEventListener('mouseleave', auto);
+  window.addEventListener('resize', () => { idx = Math.min(idx, maxIdx()); render(); });
+
+  // Swipe / drag
+  let x0 = null, dx = 0;
+  slider.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; slider.classList.add('dragging'); clearInterval(timer); });
+  window.addEventListener('pointermove', e => { if (x0 === null) return; dx = e.clientX - x0; track.style.transform = `translateX(${-idx * step() + dx}px)`; });
+  window.addEventListener('pointerup', () => {
+    if (x0 === null) return;
+    slider.classList.remove('dragging'); x0 = null;
+    if (Math.abs(dx) > 50) go(idx + (dx < 0 ? 1 : -1)); else { render(); auto(); }
+  });
+  auto();
+})();
+
+// ---------- Forms open WhatsApp with the message ready ----------
+const sendWA = lines => window.open(`https://wa.me/${WA}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`, '_blank');
+
+$('bookForm').addEventListener('submit', e => {
   e.preventDefault();
   const f = new FormData(e.target);
-  const lines = [
-    'Hi Smart Electrical World, I would like to book a visit.',
-    `Name: ${f.get('name')}`,
-    `Area: ${f.get('area')}`,
-    `Service: ${f.get('service')}`
-  ];
-  if (f.get('details')) lines.push(`Problem: ${f.get('details')}`);
-  window.open(`https://wa.me/917275135887?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+  sendWA(['Hi Smart Electrical World, I would like to book a visit.',
+    `Name: ${f.get('name')}`, `Area: ${f.get('area')}`, `Service: ${f.get('service')}`,
+    f.get('details') && `Problem: ${f.get('details')}`]);
+});
+
+$('feedbackForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  sendWA(['Feedback for Smart Electrical World',
+    `Name: ${f.get('name')}`, `Area: ${f.get('area')}`,
+    `Rating: ${'★'.repeat(+f.get('rating'))} (${f.get('rating')}/5)`,
+    `Feedback: ${f.get('message')}`]);
 });
