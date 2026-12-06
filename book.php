@@ -1,23 +1,22 @@
 <?php
-// Receives a booking from the website, saves any photos, emails the owner
-// and returns photo links so the visitor can also send the booking on WhatsApp.
+// Receives a booking from the website: saves it for the admin dashboard,
+// stores any photos, emails the owner, and returns photo links for WhatsApp.
+declare(strict_types=1);
+require __DIR__ . '/lib/common.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
-date_default_timezone_set('Asia/Kolkata');
 
-const OWNER_EMAIL = 'shariqshariq6632@gmail.com';
-const FROM_EMAIL  = 'bookings@smartew.in';
-const MAX_FILES   = 5;
-const MAX_BYTES   = 10 * 1024 * 1024; // per photo
+const MAX_FILES = 5;
+const MAX_BYTES = 10 * 1024 * 1024; // per photo
 
-function fail(int $code, string $msg) {
+function fail(int $code, string $msg): void {
     http_response_code($code);
     echo json_encode(['ok' => false, 'error' => $msg]);
     exit;
 }
 function field(string $k, int $max = 500): string {
     $v = trim((string)($_POST[$k] ?? ''));
-    $v = preg_replace('/[\r\n]+/', ' ', $v);       // single-line fields
+    $v = preg_replace('/[\r\n]+/', ' ', $v);
     return mb_substr($v, 0, $max);
 }
 
@@ -34,6 +33,8 @@ if ($name === '' || $area === '' || $service === '') fail(422, 'Please fill in y
 $digits = preg_replace('/\D/', '', $phone);
 if (strlen($digits) < 10 || strlen($digits) > 13) fail(422, 'Please enter a valid mobile number.');
 
+$id = date('Ymd-His') . '-' . bin2hex(random_bytes(4));
+
 // ---- Photos ----
 $photos = [];
 $files = $_FILES['photos'] ?? null;
@@ -43,7 +44,6 @@ if ($files && is_array($files['name'])) {
 
     $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp',
                 'image/heic' => 'heic', 'image/heif' => 'heif'];
-    $id  = date('Ymd-His') . '-' . bin2hex(random_bytes(4));
     $rel = 'uploads/bookings/' . $id;
     $dir = __DIR__ . '/' . $rel;
     $finfo = new finfo(FILEINFO_MIME_TYPE);
@@ -58,23 +58,30 @@ if ($files && is_array($files['name'])) {
         if (!is_dir($dir) && !mkdir($dir, 0755, true)) fail(500, 'Could not save photos right now. Please send them on WhatsApp.');
         $file = 'photo-' . (count($photos) + 1) . '.' . $allowed[$mime];
         if (!move_uploaded_file($files['tmp_name'][$i], "$dir/$file")) fail(500, 'Could not save photos right now. Please send them on WhatsApp.');
-        $photos[] = 'https://' . $_SERVER['HTTP_HOST'] . '/' . $rel . '/' . $file;
+        $photos[] = (is_https() ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'] . '/' . $rel . '/' . $file;
     }
 }
 
-// ---- Email the owner ----
-$lines = [
-    'New booking from smartew.in',
-    '',
-    "Name:    $name",
-    "Phone:   $phone",
-    "Area:    $area",
-    "Service: $service",
-];
+// ---- Save for the admin dashboard ----
+$saved = false;
+try {
+    write_json("bookings/$id.json", [
+        'id' => $id, 'created' => date('c'), 'status' => 'new',
+        'name' => $name, 'phone' => $phone, 'area' => $area,
+        'service' => $service, 'details' => $details, 'photos' => $photos,
+    ]);
+    $saved = true;
+} catch (Throwable $e) {
+    error_log('Booking save failed: ' . $e->getMessage());
+}
+
+// ---- Email the owner (backup notification) ----
+$lines = ['New booking from smartew.in', '', "Name:    $name", "Phone:   $phone", "Area:    $area", "Service: $service"];
 if ($details !== '') { $lines[] = ''; $lines[] = 'Problem:'; $lines[] = $details; }
 if ($photos) { $lines[] = ''; $lines[] = 'Photos:'; foreach ($photos as $u) $lines[] = $u; }
 $lines[] = '';
 $lines[] = 'Received ' . date('d M Y, h:i A');
+$lines[] = 'Open the dashboard: https://' . PRIMARY_DOMAIN . '/admin/';
 
 $subject = '=?UTF-8?B?' . base64_encode("New booking: $service ($area)") . '?=';
 $headers = implode("\r\n", [
@@ -84,4 +91,5 @@ $headers = implode("\r\n", [
 ]);
 $emailed = @mail(OWNER_EMAIL, $subject, implode("\n", $lines), $headers, '-f' . FROM_EMAIL);
 
-echo json_encode(['ok' => true, 'photos' => $photos, 'emailed' => (bool)$emailed]);
+if (!$saved && !$emailed) fail(500, "We couldn't send your booking.");
+echo json_encode(['ok' => true, 'photos' => $photos, 'saved' => $saved, 'emailed' => (bool)$emailed]);

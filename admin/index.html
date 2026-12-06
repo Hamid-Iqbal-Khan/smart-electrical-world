@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e2a5c">
+<title>Admin | Smart Electrical World</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+
+<!-- Lock screen -->
+<main class="lock" id="lock" hidden>
+  <div class="lock-card">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M18 5 9 18h6l-2 9 10-14h-6l1-8z"/></svg>
+    <h1>Smart Electrical World</h1>
+    <p class="sub">Admin</p>
+
+    <div id="unlockBox" hidden>
+      <button class="btn btn-primary btn-block" id="unlockBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v3m-4.5-6.5A6 6 0 0 1 18 11v1.5m-12-1.5v2a10 10 0 0 0 1.2 4.8M9 11a3 3 0 0 1 6 0v2a14 14 0 0 1-1.2 5.6M12 3a8 8 0 0 1 8 8v1"/></svg>
+        Unlock with phone lock
+      </button>
+      <p class="hint">Use your fingerprint, face, PIN or pattern.</p>
+      <button class="link" id="usePassword">Use password instead</button>
+    </div>
+
+    <form id="loginForm" hidden autocomplete="on">
+      <label>WhatsApp number<input type="tel" name="username" id="username" autocomplete="username" inputmode="tel" required></label>
+      <label>Password<input type="password" name="password" id="password" autocomplete="current-password" required></label>
+      <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Sign in</button>
+      <button type="button" class="link" id="usePhoneLock" hidden>Unlock with phone lock instead</button>
+    </form>
+    <p class="error" id="lockError" role="alert" hidden></p>
+  </div>
+  <a class="back" href="../">Back to website</a>
+</main>
+
+<!-- Dashboard -->
+<div class="app" id="app" hidden>
+  <header class="top">
+    <div class="top-row">
+      <h1>Bookings</h1>
+      <div class="top-actions">
+        <button class="icon-btn" id="refreshBtn" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+        <button class="icon-btn" id="menuBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+      </div>
+    </div>
+    <nav class="filters" id="filters">
+      <button data-f="new" class="on">New <span id="cNew">0</span></button>
+      <button data-f="contacted">Contacted <span id="cContacted">0</span></button>
+      <button data-f="done">Done <span id="cDone">0</span></button>
+      <button data-f="all">All <span id="cAll">0</span></button>
+    </nav>
+  </header>
+
+  <section class="setup" id="setupBanner" hidden>
+    <p><b>Open the admin with your phone lock next time.</b> Fingerprint, face, PIN or pattern, no password needed.</p>
+    <div class="setup-actions">
+      <button class="btn btn-primary" id="setupBtn">Turn on</button>
+      <button class="link" id="setupLater">Not now</button>
+    </div>
+  </section>
+
+  <main class="list" id="list"></main>
+  <p class="empty" id="empty" hidden></p>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-card">
+      <h2>Settings</h2>
+      <p id="passkeyInfo"></p>
+      <button class="btn btn-ghost btn-block" id="addDevice">Turn on phone lock for this device</button>
+      <button class="btn btn-ghost btn-block" id="removeDevices">Turn off phone lock on all devices</button>
+      <button class="btn btn-dark btn-block" id="logoutBtn">Sign out</button>
+      <button class="link" id="closeSheet">Close</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+
+<div class="viewer" id="viewer" hidden><img id="viewerImg" alt="Booking photo"><button aria-label="Close" id="viewerClose">×</button></div>
+
+<script src="admin.js?v=2"></script>
+</body>
+</html>

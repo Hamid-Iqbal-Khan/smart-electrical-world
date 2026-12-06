@@ -1,0 +1,258 @@
+(() => {
+const $ = id => document.getElementById(id);
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const HERE = 'sew_passkey_here';   // this device has phone-lock login
+const LATER = 'sew_setup_later';
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+                del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+
+async function api(action, body = {}) {
+  const r = await fetch(`api.php?action=${action}`, {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-SEW': '1' },
+    body: JSON.stringify(body)
+  });
+  let j = {};
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const err = new Error(j.error || 'Something went wrong. Please try again.'); err.status = r.status; throw err; }
+  return j;
+}
+
+const webauthnOK = !!(window.PublicKeyCredential && navigator.credentials);
+async function platformOK() {
+  try { return webauthnOK && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) { return false; }
+}
+
+// ------------------------------------------------------------ lock screen
+const lockErr = msg => { $('lockError').textContent = msg || ''; $('lockError').hidden = !msg; };
+let state = {};
+
+async function start() {
+  try { state = await api('state'); } catch (e) { state = {}; }
+  if (state.loggedIn) return openApp();
+  showLock();
+}
+
+async function showLock(auto = true) {
+  $('app').hidden = true; $('lock').hidden = false; lockErr('');
+  const canUnlock = state.hasPasskeys && await platformOK();
+  $('unlockBox').hidden = !canUnlock;
+  $('loginForm').hidden = canUnlock;
+  $('usePhoneLock').hidden = !canUnlock;
+  if (canUnlock && auto) unlock(true);
+  else setTimeout(() => $('username').focus(), 50);
+}
+
+async function unlock(auto = false) {
+  lockErr('');
+  const btn = $('unlockBtn'); btn.disabled = true;
+  try {
+    const o = await api('auth_options');
+    const cred = await navigator.credentials.get({ publicKey: {
+      challenge: unb64u(o.challenge), rpId: o.rpId, timeout: o.timeout, userVerification: o.userVerification,
+      allowCredentials: o.allowCredentials.map(c => ({ type: 'public-key', id: unb64u(c.id) }))
+    }});
+    const r = cred.response;
+    await api('auth_finish', { id: cred.id, clientDataJSON: b64u(r.clientDataJSON),
+      authenticatorData: b64u(r.authenticatorData), signature: b64u(r.signature) });
+    store.set(HERE, '1');
+    openApp();
+  } catch (e) {
+    // Auto-start can be blocked until the user taps; stay quiet in that case
+    if (!(auto && e.name === 'NotAllowedError')) {
+      lockErr(e.name === 'NotAllowedError' ? 'Unlock was cancelled. Tap the button to try again.' : e.message);
+    }
+  } finally { btn.disabled = false; }
+}
+
+$('unlockBtn').onclick = () => unlock(false);
+$('usePassword').onclick = () => { $('unlockBox').hidden = true; $('loginForm').hidden = false; lockErr(''); $('username').focus(); };
+$('usePhoneLock').onclick = () => { $('loginForm').hidden = true; $('unlockBox').hidden = false; lockErr(''); };
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  lockErr('');
+  const btn = $('loginBtn'); btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    await api('login', { username: $('username').value, password: $('password').value });
+    // Let the browser offer to save the password
+    if (window.PasswordCredential) {
+      try { await navigator.credentials.store(new PasswordCredential({ id: $('username').value, password: $('password').value })); } catch (x) {}
+    }
+    $('password').value = '';
+    openApp();
+  } catch (x) { lockErr(x.message); }
+  finally { btn.disabled = false; btn.textContent = 'Sign in'; }
+});
+
+// ------------------------------------------------------------ phone-lock setup
+async function setupPasskey() {
+  const o = await api('reg_options');
+  const cred = await navigator.credentials.create({ publicKey: {
+    challenge: unb64u(o.challenge), rp: o.rp,
+    user: { id: unb64u(o.user.id), name: o.user.name, displayName: o.user.displayName },
+    pubKeyCredParams: o.pubKeyCredParams, authenticatorSelection: o.authenticatorSelection,
+    excludeCredentials: o.excludeCredentials.map(c => ({ type: 'public-key', id: unb64u(c.id) })),
+    timeout: o.timeout, attestation: o.attestation
+  }});
+  const r = cred.response;
+  if (typeof r.getPublicKey !== 'function' || !r.getPublicKey()) throw new Error('This browser can’t set up phone lock login. Try Chrome or Safari.');
+  const ua = navigator.userAgent;
+  const device = /Android/i.test(ua) ? 'Android phone' : /iPhone|iPad/i.test(ua) ? 'iPhone' : /Mac/i.test(ua) ? 'Mac' : /Windows/i.test(ua) ? 'Windows PC' : 'Device';
+  const res = await api('reg_finish', { id: cred.id, clientDataJSON: b64u(r.clientDataJSON),
+    authenticatorData: b64u(r.getAuthenticatorData()), publicKey: b64u(r.getPublicKey()),
+    alg: r.getPublicKeyAlgorithm(), device });
+  store.set(HERE, '1'); store.del(LATER);
+  return res;
+}
+async function runSetup(btn) {
+  btn.disabled = true;
+  try {
+    const res = await setupPasskey();
+    $('setupBanner').hidden = true;
+    state.passkeyCount = res.passkeyCount;
+    toast('Done. Next time, unlock with your phone lock.');
+  } catch (e) {
+    toast(e.name === 'InvalidStateError' ? 'Phone lock is already on for this device.' :
+          e.name === 'NotAllowedError' ? 'Setup was cancelled.' : e.message);
+    if (e.name === 'InvalidStateError') { store.set(HERE, '1'); $('setupBanner').hidden = true; }
+  } finally { btn.disabled = false; }
+}
+$('setupBtn').onclick = () => runSetup($('setupBtn'));
+$('setupLater').onclick = () => { store.set(LATER, String(Date.now())); $('setupBanner').hidden = true; };
+
+// ------------------------------------------------------------ dashboard
+let bookings = [], filter = 'new', timer = null;
+
+async function openApp() {
+  $('lock').hidden = true; $('app').hidden = false;
+  const later = +store.get(LATER) || 0;
+  $('setupBanner').hidden = !(await platformOK()) || store.get(HERE) === '1' || Date.now() - later < 7 * 864e5;
+  await load();
+  clearInterval(timer);
+  timer = setInterval(() => { if (!document.hidden) load(true); }, 30000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) load(true); });
+
+async function load(quiet = false) {
+  const rb = $('refreshBtn'); if (!quiet) rb.classList.add('spin');
+  try {
+    const prevNew = bookings.filter(b => b.status === 'new').length;
+    const j = await api('bookings');
+    bookings = j.bookings || [];
+    const nowNew = bookings.filter(b => b.status === 'new').length;
+    if (quiet && nowNew > prevNew) toast(`${nowNew - prevNew} new booking${nowNew - prevNew > 1 ? 's' : ''}`);
+    render();
+  } catch (e) {
+    if (e.status === 401) { clearInterval(timer); state.loggedIn = false; return showLock(); }
+    if (!quiet) toast(e.message);
+  } finally { rb.classList.remove('spin'); }
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function ago(iso) {
+  const d = new Date(iso), s = (Date.now() - d) / 1000;
+  if (s < 60) return 'Just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+}
+function waNumber(p) { const d = String(p).replace(/\D/g, ''); return d.length === 10 ? '91' + d : d.replace(/^0/, '91'); }
+
+function render() {
+  const count = s => bookings.filter(b => b.status === s).length;
+  $('cNew').textContent = count('new'); $('cContacted').textContent = count('contacted');
+  $('cDone').textContent = count('done'); $('cAll').textContent = bookings.length;
+  const list = filter === 'all' ? bookings : bookings.filter(b => b.status === filter);
+  $('empty').hidden = list.length > 0;
+  $('empty').textContent = bookings.length === 0
+    ? 'No bookings yet. When a customer books a visit on the website, it shows up here.'
+    : 'Nothing here right now.';
+  $('list').innerHTML = list.map(b => {
+    const msg = encodeURIComponent(`Hi ${b.name}, this is Smart Electrical World about your ${b.service} booking.`);
+    return `<article class="card" data-id="${esc(b.id)}">
+      <div class="card-head"><h2>${esc(b.service)}${b.status === 'new' ? '<span class="badge">New</span>' : ''}</h2><span class="when">${esc(ago(b.created))}</span></div>
+      <div class="meta">
+        <div><b>${esc(b.name)}</b></div>
+        <div><a href="tel:${esc(b.phone.replace(/[^\d+]/g, ''))}">${esc(b.phone)}</a></div>
+        <div>${esc(b.area)}</div>
+      </div>
+      ${b.details ? `<p class="details">${esc(b.details)}</p>` : ''}
+      ${b.photos && b.photos.length ? `<div class="pics">${b.photos.map((p, i) => `<button data-src="${esc(p)}" aria-label="Open photo ${i + 1}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      <div class="actions">
+        <a class="btn btn-dark" href="tel:${esc(b.phone.replace(/[^\d+]/g, ''))}">Call</a>
+        <a class="btn btn-wa" href="https://wa.me/${waNumber(b.phone)}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <div class="status-row"><span>Status</span>
+        ${['new', 'contacted', 'done'].map(s => `<button class="chip ${b.status === s ? 'on' : ''}" data-s="${s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join('')}
+        <button class="del">Delete</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+$('list').addEventListener('click', async e => {
+  const card = e.target.closest('.card'); if (!card) return;
+  const id = card.dataset.id;
+  const pic = e.target.closest('.pics button');
+  if (pic) { $('viewerImg').src = pic.dataset.src; $('viewer').hidden = false; return; }
+  const chip = e.target.closest('.chip');
+  if (chip) {
+    try { await api('update', { id, status: chip.dataset.s }); const b = bookings.find(x => x.id === id); b.status = chip.dataset.s; render(); }
+    catch (x) { toast(x.message); }
+    return;
+  }
+  if (e.target.closest('.del')) {
+    if (!confirm('Delete this booking? This can’t be undone.')) return;
+    try { await api('update', { id, delete: true }); bookings = bookings.filter(x => x.id !== id); render(); toast('Booking deleted'); }
+    catch (x) { toast(x.message); }
+    return;
+  }
+  // Tapping WhatsApp or Call on a new booking marks it as contacted
+  const act = e.target.closest('.actions a');
+  if (act) {
+    const b = bookings.find(x => x.id === id);
+    if (b && b.status === 'new') { api('update', { id, status: 'contacted' }).then(() => { b.status = 'contacted'; render(); }).catch(() => {}); }
+  }
+});
+$('viewer').onclick = () => { $('viewer').hidden = true; $('viewerImg').removeAttribute('src'); };
+
+$('filters').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.f;
+  [...$('filters').children].forEach(x => x.classList.toggle('on', x === b));
+  render();
+});
+$('refreshBtn').onclick = () => load();
+
+// ------------------------------------------------------------ settings
+$('menuBtn').onclick = async () => {
+  let n = state.passkeyCount;
+  try { const s = await api('state'); n = s.passkeyCount; state.passkeyCount = n; } catch (e) {}
+  $('passkeyInfo').textContent = n ? `Phone lock login is on for ${n} device${n > 1 ? 's' : ''}.` : 'Phone lock login is off.';
+  $('addDevice').hidden = !(await platformOK());
+  $('removeDevices').hidden = !n;
+  $('sheet').hidden = false;
+};
+$('closeSheet').onclick = () => { $('sheet').hidden = true; };
+$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').hidden = true; };
+$('addDevice').onclick = async () => { $('sheet').hidden = true; await runSetup($('addDevice')); };
+$('removeDevices').onclick = async () => {
+  if (!confirm('Turn off phone lock login on all devices? You’ll sign in with your password until you turn it on again.')) return;
+  try { await api('remove_passkeys'); store.del(HERE); state.passkeyCount = 0; $('sheet').hidden = true; toast('Phone lock login turned off'); }
+  catch (e) { toast(e.message); }
+};
+$('logoutBtn').onclick = async () => {
+  try { await api('logout'); } catch (e) {}
+  clearInterval(timer); $('sheet').hidden = true;
+  state = await api('state').catch(() => ({}));
+  showLock(false);
+};
+
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3200); }
+
+start();
+})();

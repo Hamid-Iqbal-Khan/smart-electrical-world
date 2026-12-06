@@ -1,0 +1,10 @@
+{
+  "name": "Smart Electrical World Admin",
+  "short_name": "SEW Admin",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#091b3d",
+  "theme_color": "#0e2a5c",
+  "icons": [{ "src": "/assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

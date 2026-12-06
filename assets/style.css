@@ -259,3 +259,6 @@ h2{font-size:clamp(2rem,4vw,2.9rem);font-weight:800;color:var(--navy)}
 /* Keep form fields inside narrow screens */
 .book-grid > *,.book-form > *,.feedback > *,.feedback-form > *{min-width:0}
 .book-form input,.book-form select,.book-form textarea,.feedback-form input[type=text],.feedback-form textarea{width:100%}
+
+.admin-link{color:#93a3c7;margin-left:.8rem;font-size:.85rem}
+.admin-link:hover{color:#fff}
