@@ -27,10 +27,19 @@ if (!empty($_POST['website'])) { echo json_encode(['ok' => true, 'photos' => []]
 $name    = field('name', 80);
 $phone   = field('phone', 20);
 $area    = field('area', 200);
-$service = field('service', 80);
+// Services: one or more ticked options (older single "service" field still accepted)
+$picked = $_POST['services'] ?? ($_POST['service'] ?? []);
+if (!is_array($picked)) $picked = [$picked];
+$services = [];
+foreach ($picked as $sv) {
+    $sv = trim(preg_replace('/[\r\n]+/', ' ', (string)$sv));
+    if ($sv !== '' && !in_array($sv, $services, true)) $services[] = mb_substr($sv, 0, 80);
+}
+$services = array_slice($services, 0, 15);
+$service = implode(', ', $services);
 $details = mb_substr(trim((string)($_POST['details'] ?? '')), 0, 1500);
 
-if ($name === '' || $area === '' || $service === '') fail(422, 'Please fill in your name, area and service.');
+if ($name === '' || $area === '' || $service === '') fail(422, 'Please fill in your name and area, and choose at least one service.');
 $digits = preg_replace('/\D/', '', $phone);
 if (strlen($digits) < 10 || strlen($digits) > 13) fail(422, 'Please enter a valid mobile number.');
 
@@ -69,7 +78,7 @@ try {
     write_json("bookings/$id.json", [
         'id' => $id, 'created' => date('c'), 'status' => 'new',
         'name' => $name, 'phone' => $phone, 'area' => $area,
-        'service' => $service, 'details' => $details, 'photos' => $photos,
+        'service' => $service, 'services' => $services, 'details' => $details, 'photos' => $photos,
     ]);
     $saved = true;
 } catch (Throwable $e) {
@@ -77,14 +86,14 @@ try {
 }
 
 // ---- Email the owner (backup notification) ----
-$lines = ['New booking from smartew.in', '', "Name:    $name", "Phone:   $phone", "Area:    $area", "Service: $service"];
+$lines = ['New booking from smartew.in', '', "Name:    $name", "Phone:   $phone", "Area:    $area", (count($services) > 1 ? "Services: $service" : "Service: $service")];
 if ($details !== '') { $lines[] = ''; $lines[] = 'Problem:'; $lines[] = $details; }
 if ($photos) { $lines[] = ''; $lines[] = 'Photos:'; foreach ($photos as $u) $lines[] = $u; }
 $lines[] = '';
 $lines[] = 'Received ' . date('d M Y, h:i A');
 $lines[] = 'Open the dashboard: https://' . ADMIN_HOST . '/';
 
-$subject = '=?UTF-8?B?' . base64_encode("New booking: $service ($area)") . '?=';
+$subject = '=?UTF-8?B?' . base64_encode("New booking: " . $services[0] . (count($services) > 1 ? " +" . (count($services) - 1) . " more" : "") . " ($area)") . '?=';
 $headers = implode("\r\n", [
     'From: Smart Electrical World <' . FROM_EMAIL . '>',
     'MIME-Version: 1.0',
@@ -100,8 +109,8 @@ if (function_exists('litespeed_finish_request')) litespeed_finish_request();
 elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
 try {
     push_send_all([
-        'title' => "New booking: $service",
-        'body'  => "$name, $area" . ($photos ? ' (' . count($photos) . ' photo' . (count($photos) > 1 ? 's' : '') . ')' : ''),
+        'title' => 'New booking: ' . $services[0] . (count($services) > 1 ? ' +' . (count($services) - 1) . ' more' : ''),
+        'body'  => (count($services) > 1 ? "$service\n" : '') . "$name, $area" . ($photos ? ' (' . count($photos) . ' photo' . (count($photos) > 1 ? 's' : '') . ')' : ''),
         'url'   => '/admin/', 'tag' => $id,
     ]);
 } catch (Throwable $e) {

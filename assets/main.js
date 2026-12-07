@@ -215,7 +215,7 @@ const sendWA = lines => window.open(`https://wa.me/${WA}?text=${encodeURICompone
 
   function waText(d, photos) {
     return ['Hi Smart Electrical World, I would like to book a visit.',
-      `Name: ${d.get('name')}`, `Phone: ${d.get('phone')}`, `Area: ${d.get('area')}`, `Service: ${d.get('service')}`,
+      `Name: ${d.get('name')}`, `Phone: ${d.get('phone')}`, `Area: ${d.get('area')}`, `Services: ${d.getAll('services[]').join(', ')}`,
       d.get('details') && `Problem: ${d.get('details')}`,
       photos.length && `Photos:\n${photos.join('\n')}`].filter(Boolean).join('\n');
   }
@@ -224,6 +224,9 @@ const sendWA = lines => window.open(`https://wa.me/${WA}?text=${encodeURICompone
     e.preventDefault();
     showError('');
     if (!form.checkValidity()) { form.reportValidity(); return; }
+    const picked = form.querySelectorAll('input[name="services[]"]:checked').length;
+    $('servicePick').classList.toggle('invalid', !picked);
+    if (!picked) { showError('Please choose at least one service.'); $('servicePick').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     const phone = form.phone.value.replace(/\D/g, '');
     if (phone.length < 10) { showError('Please enter a valid mobile number.'); form.phone.focus(); return; }
 
@@ -258,6 +261,7 @@ const sendWA = lines => window.open(`https://wa.me/${WA}?text=${encodeURICompone
     }
   });
 
+  form.addEventListener('change', e => { if (e.target.name === 'services[]') $('servicePick').classList.remove('invalid'); });
   $('bookAgain').onclick = () => { form.reset(); files = []; renderThumbs(); done.hidden = true; form.hidden = false; };
 })();
 

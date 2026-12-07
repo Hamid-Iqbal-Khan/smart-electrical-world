@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -241,24 +241,24 @@
       <label>Name<input type="text" name="name" required autocomplete="name"></label>
       <label>Phone<input type="tel" name="phone" required autocomplete="tel" inputmode="tel" placeholder="10-digit mobile number"></label>
       <label class="full">Area and address<input type="text" name="area" required autocomplete="street-address" placeholder="e.g. Flat 302, Sector 2, HSR Layout"></label>
-      <label class="full">Service
-        <select name="service" required>
-          <option value="">Choose a service</option>
-          <option>Fan repair or fitting</option>
-          <option>Switchboard repair</option>
-          <option>Power fault or MCB tripping</option>
-          <option>TV wall mounting</option>
-          <option>Lights and LED fitting</option>
-          <option>Washing machine or appliance installation</option>
-          <option>Geyser or water motor</option>
-          <option>Inverter and battery</option>
-          <option>CCTV cameras</option>
-          <option>Wi-Fi setup</option>
-          <option>Smart home devices</option>
-          <option>Wiring or rewiring</option>
-          <option>Something else</option>
-        </select>
-      </label>
+      <fieldset class="full services-pick" id="servicePick">
+        <legend>Services needed <em>(choose one or more)</em></legend>
+        <div class="pick-grid">
+          <label class="pick"><input type="checkbox" name="services[]" value="Fan repair or fitting"><span>Fan repair or fitting</span></label>
+          <label class="pick"><input type="checkbox" name="services[]" value="Switchboard repair"><span>Switchboard repair</span></label>
+          <label class="pick"><input type="checkbox" name="services[]" value="Power fault or MCB tripping"><span>Power fault or MCB tripping</span></label>
+          <label class="pick"><input type="checkbox" name="services[]" value="TV wall mounting"><span>TV wall mounting</span></label>
+          <label class="pick"><input type="checkbox" name="services[]" value="Lights and LED fitting"><span>Lights and LED fitting</span></label>
+          <label class="pick"><input type="checkbox" name="services[]" value="Washing machine or appliance installation"><span>Washing machine or appliance installation</span></label>
+          <label class="pick"><input type="checkbox" name="services[]" value="Geyser or water motor"><span>Geyser or water motor</span></label>
+          <label class="pick"><input type="checkbox" name="services[]" value="Inverter and battery"><span>Inverter and battery</span></label>
+          <label class="pick"><input type="checkbox" name="services[]" value="CCTV cameras"><span>CCTV cameras</span></label>
+          <label class="pick"><input type="checkbox" name="services[]" value="Wi-Fi setup"><span>Wi-Fi setup</span></label>
+          <label class="pick"><input type="checkbox" name="services[]" value="Smart home devices"><span>Smart home devices</span></label>
+          <label class="pick"><input type="checkbox" name="services[]" value="Wiring or rewiring"><span>Wiring or rewiring</span></label>
+          <label class="pick"><input type="checkbox" name="services[]" value="Something else"><span>Something else</span></label>
+        </div>
+      </fieldset>
       <label class="full"><span>What's the problem? <em>(optional)</em></span><textarea name="details" rows="3"></textarea></label>
       <div class="full upload">
         <span class="upload-title">Photos of the problem <em>(optional, up to 5)</em></span>
@@ -348,6 +348,6 @@
   <a href="https://wa.me/917275135887" class="dock-wa" target="_blank" rel="noopener">WhatsApp</a>
 </div>
 
-<script src="assets/main.js?v=12"></script>
+<script src="assets/main.js?v=13"></script>
 </body>
 </html>
