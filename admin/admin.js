@@ -242,11 +242,24 @@ function waNumber(p) { const d = String(p).replace(/\D/g, ''); return d.length =
 
 const firstName = n => { const f = String(n || '').trim().split(/\s+/)[0] || ''; return f ? f[0].toUpperCase() + f.slice(1).toLowerCase() : ''; };
 const svcList = b => (b.services && b.services.length ? b.services : String(b.service || '').split(',').map(x => x.trim()).filter(Boolean));
+// Messages to the customer in their chosen language (Hindi is written in English letters)
+const langOf = b => b.lang === 'hi' ? 'hi' : 'en';
+function replyLink(b) {
+  const name = firstName(b.name), svc = svcList(b).join(', ');
+  const text = langOf(b) === 'hi'
+    ? `Namaste${name ? ' ' + name + ' ji' : ''}, Smart Electrical World se baat kar rahe hain. Aapki ${svc} ki booking hamein mil gayi hai. Technician kab aaye, aapke liye kaunsa time theek rahega?`
+    : `Hi${name ? ' ' + name : ''}, this is Smart Electrical World about your ${svc} booking. What time would suit you for our technician to visit?`;
+  return `https://wa.me/${waNumber(b.phone)}?text=${encodeURIComponent(text)}`;
+}
 function feedbackLink(b) {
-  const name = firstName(b.name);
-  const text = `Hi${name ? ' ' + name : ''}, thank you for choosing Smart Electrical World for your ${svcList(b).join(', ')} work.\n\n`
-    + `We'd love to hear how it went. Please rate your technician, the work and the cost (takes 30 seconds):\n${b.feedbackUrl}\n\n`
-    + `Thank you!\nSmart Electrical World\n072751 35887`;
+  const name = firstName(b.name), svc = svcList(b).join(', ');
+  const text = langOf(b) === 'hi'
+    ? `Namaste${name ? ' ' + name + ' ji' : ''}, ${svc} ke kaam ke liye Smart Electrical World ko chunne ke liye dhanyavaad.\n\n`
+      + `Hamara kaam kaisa laga? Technician, kaam aur cost ko rating dijiye (sirf 30 second lagenge):\n${b.feedbackUrl}\n\n`
+      + `Shukriya!\nSmart Electrical World\n072751 35887`
+    : `Hi${name ? ' ' + name : ''}, thank you for choosing Smart Electrical World for your ${svc} work.\n\n`
+      + `We'd love to hear how it went. Please rate your technician, the work and the cost (takes 30 seconds):\n${b.feedbackUrl}\n\n`
+      + `Thank you!\nSmart Electrical World\n072751 35887`;
   return `https://wa.me/${waNumber(b.phone)}?text=${encodeURIComponent(text)}`;
 }
 const starStr = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
@@ -278,7 +291,6 @@ function render() {
     ? 'No bookings yet. When a customer books a visit on the website, it shows up here.'
     : 'Nothing here right now.';
   $('list').innerHTML = list.map(b => {
-    const msg = encodeURIComponent(`Hi ${b.name}, this is Smart Electrical World about your ${b.service} booking.`);
     return `<article class="card" data-id="${esc(b.id)}">
       <div class="card-head"><h2>${esc(b.service)}${b.status === 'new' ? '<span class="badge">New</span>' : ''}</h2><span class="when">${esc(ago(b.created))}</span></div>
       <div class="meta">
@@ -290,7 +302,11 @@ function render() {
       ${b.photos && b.photos.length ? `<div class="pics">${b.photos.map((p, i) => `<button data-src="${esc(p)}" aria-label="Open photo ${i + 1}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
       <div class="actions">
         <a class="btn btn-dark" href="tel:${esc(b.phone.replace(/[^\d+]/g, ''))}">Call</a>
-        <a class="btn btn-wa" href="https://wa.me/${waNumber(b.phone)}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn btn-wa" href="${esc(replyLink(b))}" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <div class="lang-row"><span>Message language</span>
+        <button class="lang ${langOf(b) === 'en' ? 'on' : ''}" data-l="en">English</button>
+        <button class="lang ${langOf(b) === 'hi' ? 'on' : ''}" data-l="hi">Hindi</button>
       </div>
       ${feedbackBlock(b)}
       <div class="status-row"><span>Status</span>
@@ -316,6 +332,14 @@ $('list').addEventListener('click', async e => {
       await api('update', { id, status: chip.dataset.s }); b.status = chip.dataset.s; render();
       if (toDone) toast(b.feedback ? 'Marked as done' : 'Marked as done. Send the feedback message in WhatsApp.');
     } catch (x) { toast(x.message); }
+    return;
+  }
+  const lng = e.target.closest('.lang');
+  if (lng) {
+    const b = bookings.find(x => x.id === id);
+    if (langOf(b) === lng.dataset.l) return;
+    try { await api('update', { id, lang: lng.dataset.l }); b.lang = lng.dataset.l; render(); toast(lng.dataset.l === 'hi' ? 'Messages will be in Hindi' : 'Messages will be in English'); }
+    catch (x) { toast(x.message); }
     return;
   }
   const pub = e.target.closest('.pub');

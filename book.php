@@ -37,6 +37,7 @@ foreach ($picked as $sv) {
 }
 $services = array_slice($services, 0, 15);
 $service = implode(', ', $services);
+$lang = (($_POST['lang'] ?? '') === 'hi') ? 'hi' : 'en';
 $details = mb_substr(trim((string)($_POST['details'] ?? '')), 0, 1500);
 
 if ($name === '' || $area === '' || $service === '') fail(422, 'Please fill in your name and area, and choose at least one service.');
@@ -78,7 +79,7 @@ try {
     write_json("bookings/$id.json", [
         'id' => $id, 'created' => date('c'), 'status' => 'new',
         'name' => $name, 'phone' => $phone, 'area' => $area,
-        'service' => $service, 'services' => $services, 'details' => $details, 'photos' => $photos,
+        'service' => $service, 'services' => $services, 'lang' => $lang, 'details' => $details, 'photos' => $photos,
     ]);
     $saved = true;
 } catch (Throwable $e) {

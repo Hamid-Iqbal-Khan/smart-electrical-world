@@ -199,6 +199,12 @@ case 'update':
         @unlink(data_path($rel));
         out(['ok' => true]);
     }
+    if (array_key_exists('lang', $in)) {
+        $b['lang'] = $in['lang'] === 'hi' ? 'hi' : 'en';
+        write_json($rel, $b);
+        $b['feedbackUrl'] = feedback_url($id);
+        out(['ok' => true, 'booking' => $b]);
+    }
     if (array_key_exists('publish', $in)) {
         if (empty($b['feedback']['consent'])) out(['error' => 'The customer did not allow showing this on the website.'], 422);
         $b['feedback']['published'] = (bool)$in['publish'];

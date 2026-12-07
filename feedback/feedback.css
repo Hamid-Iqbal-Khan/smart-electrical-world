@@ -4,7 +4,7 @@
 [hidden]{display:none!important}
 body{font-family:var(--body);color:var(--ink);background:var(--paper);line-height:1.5;min-height:100vh}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.top{background:var(--navy);padding:.9rem 1.2rem}
+.top{background:var(--navy);padding:.9rem 1.2rem;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:1rem}
 .brand{display:inline-flex;align-items:center;gap:.6rem;color:#fff;text-decoration:none;font:800 1.02rem var(--display);font-stretch:112%}
 .brand svg{width:32px;height:32px}.brand rect{fill:var(--amber)}.brand path{fill:var(--navy)}
 .wrap{width:min(560px,100%);margin:0 auto;padding:1.2rem 1rem 3rem}
@@ -42,3 +42,6 @@ h1{font:800 1.6rem/1.15 var(--display);font-stretch:112%;color:var(--navy)}
 .tick{width:64px;height:64px;border-radius:50%;background:var(--amber);color:var(--navy-deep);display:grid;place-items:center;font-size:2rem;font-weight:800}
 .thanks p{color:var(--slate)}
 @media (max-width:380px){.stars svg{width:38px;height:38px}}
+.langs{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
+.langs button{border:0;background:none;color:#c9d5ee;font:600 .85rem var(--body);padding:.35rem .75rem;border-radius:999px;cursor:pointer}
+.langs button.on{background:var(--amber);color:var(--navy-deep)}

@@ -103,3 +103,8 @@ button{font:inherit}
 .fb-pub{display:flex;align-items:center;gap:.5rem;font-size:.9rem;font-weight:600;color:var(--navy);cursor:pointer}
 .fb-pub input{width:18px;height:18px;accent-color:var(--navy)}
 .fb-note{font-size:.85rem;color:var(--slate)}
+
+.lang-row{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.lang-row span{font-size:.85rem;color:var(--slate);margin-right:.2rem}
+.lang{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:.3rem .7rem;font-weight:600;font-size:.85rem;cursor:pointer;color:var(--slate)}
+.lang.on{background:var(--navy);border-color:var(--navy);color:#fff}

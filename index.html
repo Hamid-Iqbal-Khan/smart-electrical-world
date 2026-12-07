@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=16">
+<link rel="stylesheet" href="assets/style.css?v=17">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -276,14 +276,21 @@
         </label>
         <ul class="thumbs" id="thumbs"></ul>
       </div>
+      <fieldset class="full lang-pick">
+        <legend>Reply language <em>(we'll message you in this language)</em></legend>
+        <div class="seg">
+          <label><input type="radio" name="lang" value="en" checked><span>English</span></label>
+          <label><input type="radio" name="lang" value="hi"><span>Hindi <small>(Roman: "Aapki booking...")</small></span></label>
+        </div>
+      </fieldset>
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="form-error full" id="bookError" role="alert" hidden></p>
       <button type="submit" class="btn btn-primary" id="bookBtn">Book a visit</button>
     </form>
     <div class="book-done" id="bookDone" hidden tabindex="-1">
-      <h3>Booking received</h3>
+      <h3 id="bookDoneTitle">Booking received</h3>
       <p id="bookDoneText">We've got your details and photos. We'll call you shortly to confirm a time.</p>
-      <p>For a faster reply, send it to us on WhatsApp too.</p>
+      <p id="bookDoneHint">For a faster reply, send it to us on WhatsApp too.</p>
       <div class="cta-row">
         <a class="btn btn-wa" id="bookWa" target="_blank" rel="noopener">Send on WhatsApp</a>
         <button type="button" class="btn btn-ghost" id="bookAgain">Book another visit</button>
@@ -355,6 +362,6 @@
   <a href="https://wa.me/917275135887" class="dock-wa" target="_blank" rel="noopener">WhatsApp</a>
 </div>
 
-<script src="assets/main.js?v=16"></script>
+<script src="assets/main.js?v=17"></script>
 </body>
 </html>

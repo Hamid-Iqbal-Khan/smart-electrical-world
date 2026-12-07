@@ -31,6 +31,7 @@ $summary = [
     'area' => (string)$b['area'],
     'date' => date('j M Y', strtotime((string)($b['updated'] ?? $b['created']))),
     'submitted' => !empty($b['feedback']),
+    'lang' => (($b['lang'] ?? 'en') === 'hi') ? 'hi' : 'en',
 ];
 
 if (!$isPost) reply($summary);

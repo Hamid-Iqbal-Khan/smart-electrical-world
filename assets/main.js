@@ -213,11 +213,25 @@ const sendWA = lines => window.open(`https://wa.me/${WA}?text=${encodeURICompone
     } catch (e) { return file; }
   }
 
+  // Texts shown to the customer, in English or Hindi written in English letters
+  const T = {
+    en: { intro: 'Hi Smart Electrical World, I would like to book a visit.', name: 'Name', phone: 'Phone', area: 'Area',
+          services: 'Services', problem: 'Problem', photos: 'Photos', title: 'Booking received',
+          got: n => n ? `We've got your details and ${n} photo${n > 1 ? 's' : ''}. We'll call you shortly to confirm a time.` : "We've got your details. We'll call you shortly to confirm a time.",
+          hint: 'For a faster reply, send it to us on WhatsApp too.', wa: 'Send on WhatsApp', again: 'Book another visit' },
+    hi: { intro: 'Namaste Smart Electrical World, mujhe ek visit book karna hai.', name: 'Naam', phone: 'Phone', area: 'Area',
+          services: 'Services', problem: 'Problem', photos: 'Photos', title: 'Booking mil gayi',
+          got: n => n ? `Aapki details aur ${n} photo mil gayi hai. Hum jaldi call karke time confirm karenge.` : 'Aapki details mil gayi hai. Hum jaldi call karke time confirm karenge.',
+          hint: 'Jaldi jawab ke liye ise WhatsApp par bhi bhej dijiye.', wa: 'WhatsApp par bhejein', again: 'Ek aur booking karein' }
+  };
+  const tr = d => T[d.get('lang') === 'hi' ? 'hi' : 'en'];
+
   function waText(d, photos) {
-    return ['Hi Smart Electrical World, I would like to book a visit.',
-      `Name: ${d.get('name')}`, `Phone: ${d.get('phone')}`, `Area: ${d.get('area')}`, `Services: ${d.getAll('services[]').join(', ')}`,
-      d.get('details') && `Problem: ${d.get('details')}`,
-      photos.length && `Photos:\n${photos.join('\n')}`].filter(Boolean).join('\n');
+    const t = tr(d);
+    return [t.intro,
+      `${t.name}: ${d.get('name')}`, `${t.phone}: ${d.get('phone')}`, `${t.area}: ${d.get('area')}`, `${t.services}: ${d.getAll('services[]').join(', ')}`,
+      d.get('details') && `${t.problem}: ${d.get('details')}`,
+      photos.length && `${t.photos}:\n${photos.join('\n')}`].filter(Boolean).join('\n');
   }
 
   form.addEventListener('submit', async e => {
@@ -253,9 +267,12 @@ const sendWA = lines => window.open(`https://wa.me/${WA}?text=${encodeURICompone
     }
     if (ok) {
       $('bookWa').href = `https://wa.me/${WA}?text=${encodeURIComponent(waText(data, photos))}`;
-      $('bookDoneText').textContent = photos.length
-        ? `We've got your details and ${photos.length} photo${photos.length > 1 ? 's' : ''}. We'll call you shortly to confirm a time.`
-        : "We've got your details. We'll call you shortly to confirm a time.";
+      const t = tr(data);
+      $('bookDoneTitle').textContent = t.title;
+      $('bookDoneText').textContent = t.got(photos.length);
+      $('bookDoneHint').textContent = t.hint;
+      $('bookWa').textContent = t.wa;
+      $('bookAgain').textContent = t.again;
       form.hidden = true; done.hidden = false; done.focus();
       btn.disabled = false; btn.textContent = 'Book a visit';
     }
