@@ -226,7 +226,7 @@ const sendWA = lines => window.open(`https://wa.me/${WA}?text=${encodeURICompone
     if (!form.checkValidity()) { form.reportValidity(); return; }
     const picked = form.querySelectorAll('input[name="services[]"]:checked').length;
     $('servicePick').classList.toggle('invalid', !picked);
-    if (!picked) { showError('Please choose at least one service.'); $('servicePick').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if (!picked) { showError('Please choose at least one service.'); $('servicePick').scrollIntoView({ block: 'center', behavior: 'smooth' }); ddBtn.focus(); return; }
     const phone = form.phone.value.replace(/\D/g, '');
     if (phone.length < 10) { showError('Please enter a valid mobile number.'); form.phone.focus(); return; }
 
@@ -261,7 +261,21 @@ const sendWA = lines => window.open(`https://wa.me/${WA}?text=${encodeURICompone
     }
   });
 
-  form.addEventListener('change', e => { if (e.target.name === 'services[]') $('servicePick').classList.remove('invalid'); });
+  // Services dropdown with checkboxes
+  const ddBtn = $('ddBtn'), ddPanel = $('ddPanel'), ddText = $('ddText');
+  const ddOpen = open => { ddPanel.hidden = !open; ddBtn.setAttribute('aria-expanded', open); };
+  const ddUpdate = () => {
+    const sel = [...ddPanel.querySelectorAll('input:checked')].map(i => i.value);
+    ddText.classList.toggle('placeholder', !sel.length);
+    ddText.textContent = !sel.length ? 'Choose services' : sel.length === 1 ? sel[0] : `${sel[0]} +${sel.length - 1} more`;
+    if (sel.length) $('servicePick').classList.remove('invalid');
+  };
+  ddBtn.addEventListener('click', () => ddOpen(ddPanel.hidden));
+  $('ddDone').addEventListener('click', () => { ddOpen(false); ddBtn.focus(); });
+  ddPanel.addEventListener('change', ddUpdate);
+  document.addEventListener('click', e => { if (!ddPanel.hidden && !$('serviceDD').contains(e.target)) ddOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ddPanel.hidden) { ddOpen(false); ddBtn.focus(); } });
+  form.addEventListener('reset', () => setTimeout(ddUpdate));
   $('bookAgain').onclick = () => { form.reset(); files = []; renderThumbs(); done.hidden = true; form.hidden = false; };
 })();
 

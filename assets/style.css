@@ -270,16 +270,20 @@ h2{font-size:clamp(2rem,4vw,2.9rem);font-weight:800;color:var(--navy)}
 .admin-link{color:#93a3c7;margin-left:.8rem;font-size:.85rem}
 .admin-link:hover{color:#fff}
 
-/* Multi-select services in the booking form */
-.services-pick{border:0;min-width:0}
-.services-pick legend{font-weight:600;font-size:.95rem;color:#dfe6f5;margin-bottom:.6rem}
-.pick-grid{display:flex;flex-wrap:wrap;gap:.5rem}
-.pick{position:relative;cursor:pointer}
-.book-form .pick input{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}
-.pick span{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem .9rem;border:1.5px solid #2c4377;border-radius:999px;background:#0f2550;color:#dfe6f5;font-weight:500;font-size:.92rem;transition:background .15s,border-color .15s}
-.pick span::before{content:"";width:14px;height:14px;border-radius:4px;border:1.5px solid #5a72a8;flex:none}
-.pick:hover span{border-color:#5a72a8}
-.pick input:checked + span{background:var(--amber);border-color:var(--amber);color:var(--navy-deep);font-weight:600}
-.pick input:checked + span::before{border-color:var(--navy-deep);background:var(--navy-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23ffcc1f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
-.pick input:focus-visible + span{outline:3px solid var(--amber);outline-offset:2px}
-.services-pick.invalid .pick span{border-color:#ff9c8c}
+/* Multi-select services dropdown in the booking form */
+.services-pick{display:grid;gap:.45rem;min-width:0}
+.pick-label{font-weight:600;font-size:.95rem;color:#dfe6f5}
+.dd{position:relative}
+.book-form .dd-btn{justify-self:stretch;width:100%;display:flex;align-items:center;justify-content:space-between;gap:.8rem;text-align:left;font:400 1rem var(--body);padding:.85rem 1rem;border-radius:10px;border:1.5px solid #2c4377;background:#0f2550;color:#fff;cursor:pointer}
+.dd-btn:focus-visible,.dd-btn[aria-expanded="true"]{outline:none;border-color:var(--amber)}
+.dd-btn svg{width:20px;height:20px;flex:none;fill:none;stroke:#c9d5ee;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.dd-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.dd-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-text.placeholder{color:#7486ad}
+.dd-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.35);padding:.4rem;max-height:340px;overflow-y:auto;display:grid}
+.book-form .dd-opt{display:flex;align-items:center;gap:.75rem;padding:.7rem .8rem;border-radius:8px;cursor:pointer;color:var(--ink);font-weight:500;font-size:.97rem}
+.book-form .dd-opt:hover{background:var(--paper)}
+.book-form .dd-opt input{width:18px;height:18px;flex:none;accent-color:var(--navy);margin:0;padding:0;border:0;cursor:pointer}
+.book-form .dd-opt:has(input:checked){background:#fff6d1}
+.book-form .dd-done{justify-self:stretch;position:sticky;bottom:0;margin-top:.3rem;border:0;border-radius:8px;background:var(--navy);color:#fff;font:600 .95rem var(--body);padding:.7rem;cursor:pointer}
+.services-pick.invalid .dd-btn{border-color:#ff9c8c}
