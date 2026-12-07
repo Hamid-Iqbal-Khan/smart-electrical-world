@@ -112,7 +112,7 @@ try {
 (async () => {
   let reviews = [];
   try {
-    const r = await fetch('reviews.json', { cache: 'no-store' });
+    const r = await fetch('reviews.php', { cache: 'no-store' });
     if (r.ok) reviews = await r.json();
   } catch (e) {}
   if (!Array.isArray(reviews) || !reviews.length) return;

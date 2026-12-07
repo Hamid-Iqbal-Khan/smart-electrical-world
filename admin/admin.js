@@ -240,6 +240,34 @@ function ago(iso) {
 }
 function waNumber(p) { const d = String(p).replace(/\D/g, ''); return d.length === 10 ? '91' + d : d.replace(/^0/, '91'); }
 
+const firstName = n => { const f = String(n || '').trim().split(/\s+/)[0] || ''; return f ? f[0].toUpperCase() + f.slice(1).toLowerCase() : ''; };
+const svcList = b => (b.services && b.services.length ? b.services : String(b.service || '').split(',').map(x => x.trim()).filter(Boolean));
+function feedbackLink(b) {
+  const name = firstName(b.name);
+  const text = `Hi${name ? ' ' + name : ''}, thank you for choosing Smart Electrical World for your ${svcList(b).join(', ')} work.\n\n`
+    + `We'd love to hear how it went. Please rate your technician, the work and the cost (takes 30 seconds):\n${b.feedbackUrl}\n\n`
+    + `Thank you!\nSmart Electrical World\n072751 35887`;
+  return `https://wa.me/${waNumber(b.phone)}?text=${encodeURIComponent(text)}`;
+}
+const starStr = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+function feedbackBlock(b) {
+  if (b.status !== 'done') return '';
+  const f = b.feedback;
+  if (!f) return `<div class="fb fb-wait"><span>Waiting for the customer's feedback.</span>
+      <a class="btn btn-ghost fb-ask" href="${esc(feedbackLink(b))}" target="_blank" rel="noopener">Ask again on WhatsApp</a></div>`;
+  return `<div class="fb">
+      <div class="fb-head"><b>Customer feedback</b><span class="fb-overall">${starStr(f.overall)} ${f.overall}/5</span></div>
+      <div class="fb-rows">
+        <span>Technician</span><span class="st">${starStr(f.behaviour)}</span>
+        <span>Work</span><span class="st">${starStr(f.work)}</span>
+        <span>Cost</span><span class="st">${starStr(f.cost)}</span>
+      </div>
+      ${f.comment ? `<p class="fb-comment">“${esc(f.comment)}”</p>` : ''}
+      ${f.consent && f.comment ? `<label class="fb-pub"><input type="checkbox" class="pub" ${f.published ? 'checked' : ''}> Show on website reviews</label>`
+        : `<span class="fb-note">${f.consent ? 'No comment to show on the website.' : 'Customer asked not to show this on the website.'}</span>`}
+    </div>`;
+}
+
 function render() {
   const count = s => bookings.filter(b => b.status === s).length;
   $('cNew').textContent = count('new'); $('cContacted').textContent = count('contacted');
@@ -264,6 +292,7 @@ function render() {
         <a class="btn btn-dark" href="tel:${esc(b.phone.replace(/[^\d+]/g, ''))}">Call</a>
         <a class="btn btn-wa" href="https://wa.me/${waNumber(b.phone)}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
       </div>
+      ${feedbackBlock(b)}
       <div class="status-row"><span>Status</span>
         ${['new', 'contacted', 'done'].map(s => `<button class="chip ${b.status === s ? 'on' : ''}" data-s="${s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join('')}
         <button class="del">Delete</button>
@@ -279,8 +308,21 @@ $('list').addEventListener('click', async e => {
   if (pic) { $('viewerImg').src = pic.dataset.src; $('viewer').hidden = false; return; }
   const chip = e.target.closest('.chip');
   if (chip) {
-    try { await api('update', { id, status: chip.dataset.s }); const b = bookings.find(x => x.id === id); b.status = chip.dataset.s; render(); }
-    catch (x) { toast(x.message); }
+    const b = bookings.find(x => x.id === id);
+    const toDone = chip.dataset.s === 'done' && b.status !== 'done';
+    // Open WhatsApp immediately (inside the tap) with the feedback request for this customer
+    if (toDone && !b.feedback && b.feedbackUrl) window.open(feedbackLink(b), '_blank', 'noopener');
+    try {
+      await api('update', { id, status: chip.dataset.s }); b.status = chip.dataset.s; render();
+      if (toDone) toast(b.feedback ? 'Marked as done' : 'Marked as done. Send the feedback message in WhatsApp.');
+    } catch (x) { toast(x.message); }
+    return;
+  }
+  const pub = e.target.closest('.pub');
+  if (pub) {
+    const b = bookings.find(x => x.id === id);
+    try { const r = await api('update', { id, publish: pub.checked }); b.feedback = r.booking.feedback; toast(pub.checked ? 'Now showing on the website' : 'Removed from the website'); }
+    catch (x) { pub.checked = !pub.checked; toast(x.message); }
     return;
   }
   if (e.target.closest('.del')) {
@@ -290,7 +332,7 @@ $('list').addEventListener('click', async e => {
     return;
   }
   // Tapping WhatsApp or Call on a new booking marks it as contacted
-  const act = e.target.closest('.actions a');
+  const act = e.target.closest('.actions a');  // Call / WhatsApp buttons only
   if (act) {
     const b = bookings.find(x => x.id === id);
     if (b && b.status === 'new') { api('update', { id, status: 'contacted' }).then(() => { b.status = 'contacted'; render(); }).catch(() => {}); }

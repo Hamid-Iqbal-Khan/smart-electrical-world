@@ -3,6 +3,7 @@
 declare(strict_types=1);
 require dirname(__DIR__) . '/lib/common.php';
 require dirname(__DIR__) . '/lib/push.php';
+require dirname(__DIR__) . '/lib/feedback.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -182,7 +183,7 @@ case 'bookings':
     $list = [];
     foreach (glob(data_dir() . '/bookings/*.json') ?: [] as $f) {
         $b = json_decode((string)file_get_contents($f), true);
-        if (is_array($b)) $list[] = $b;
+        if (is_array($b)) { $b['feedbackUrl'] = feedback_url($b['id']); $list[] = $b; }
     }
     usort($list, fn($a, $b) => strcmp($b['created'] ?? '', $a['created'] ?? ''));
     out(['bookings' => $list]);
@@ -198,11 +199,18 @@ case 'update':
         @unlink(data_path($rel));
         out(['ok' => true]);
     }
+    if (array_key_exists('publish', $in)) {
+        if (empty($b['feedback']['consent'])) out(['error' => 'The customer did not allow showing this on the website.'], 422);
+        $b['feedback']['published'] = (bool)$in['publish'];
+        write_json($rel, $b);
+        out(['ok' => true, 'booking' => $b]);
+    }
     $status = (string)($in['status'] ?? '');
     if (!in_array($status, ['new', 'contacted', 'done'], true)) out(['error' => 'Unknown status'], 422);
     $b['status'] = $status;
     $b['updated'] = date('c');
     write_json($rel, $b);
+    $b['feedbackUrl'] = feedback_url($id);
     out(['ok' => true, 'booking' => $b]);
 
 default:

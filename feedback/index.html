@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e2a5c">
+<title>Rate your visit | Smart Electrical World</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="feedback.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a href="/" class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M18 5 9 18h6l-2 9 10-14h-6l1-8z"/></svg><span>Smart Electrical World</span></a>
+</header>
+
+<main class="wrap">
+  <p class="loading" id="loading">Loading…</p>
+
+  <section class="card" id="problem" hidden>
+    <h1>Link not working</h1>
+    <p id="problemText"></p>
+    <a class="btn" href="https://wa.me/917275135887">Message us on WhatsApp</a>
+  </section>
+
+  <form class="card" id="form" hidden novalidate>
+    <h1 id="hello">How did we do?</h1>
+    <p class="intro">Your feedback on this visit helps us improve and helps your neighbours choose.</p>
+
+    <div class="job">
+      <span class="job-label">Work done</span>
+      <ul class="tags" id="tags"></ul>
+      <span class="job-meta" id="jobMeta"></span>
+    </div>
+
+    <fieldset class="rate" data-key="behaviour">
+      <legend>How would you rate the technician's behaviour?</legend>
+      <div class="stars"></div><span class="rate-word" aria-hidden="true"></span>
+    </fieldset>
+    <fieldset class="rate" data-key="work">
+      <legend>How would you rate the quality of the work?</legend>
+      <div class="stars"></div><span class="rate-word" aria-hidden="true"></span>
+    </fieldset>
+    <fieldset class="rate" data-key="cost">
+      <legend>How would you rate the cost?</legend>
+      <div class="stars"></div><span class="rate-word" aria-hidden="true"></span>
+    </fieldset>
+
+    <label class="comment">Anything else you'd like to tell us? <em>(optional)</em>
+      <input type="text" name="comment" maxlength="300" placeholder="One line is plenty">
+    </label>
+
+    <label class="consent"><input type="checkbox" name="consent"> You can show my comment on your website with my first name and area.</label>
+
+    <p class="error" id="error" role="alert" hidden></p>
+    <button type="submit" class="btn" id="send">Send feedback</button>
+  </form>
+
+  <section class="card thanks" id="thanks" hidden tabindex="-1">
+    <div class="tick" aria-hidden="true">✓</div>
+    <h1>Thank you!</h1>
+    <p id="thanksText">Your feedback has reached us. It really helps.</p>
+    <a class="btn btn-ghost" href="/">Visit our website</a>
+  </section>
+</main>
+
+<script src="feedback.js?v=1"></script>
+</body>
+</html>
